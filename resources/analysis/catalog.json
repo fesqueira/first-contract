@@ -4,157 +4,183 @@
       "code": "buying_company_name",
       "label": "General Contractor Name",
       "type": "text",
-      "description": "Legal name of the company issuing the subcontract (the buyer)."
+      "description": "Legal name of the company issuing the subcontract (the buyer).",
+      "role": "company"
     },
     {
       "code": "buying_company_issuing_office_address",
       "label": "General Contractor Office Address",
       "type": "address",
-      "description": "Full address of the buyer's issuing office."
+      "description": "Full address of the buyer's issuing office.",
+      "role": "company"
     },
     {
       "code": "buying_company_default_signer_name",
       "label": "General Contractor Signer Name",
       "type": "text",
-      "description": "Person who signs for the buyer."
+      "description": "Person who signs for the buyer.",
+      "role": "company"
     },
     {
       "code": "buying_company_default_signer_title",
       "label": "General Contractor Signer Title",
       "type": "text",
-      "description": "Job title of the buyer's signer."
+      "description": "Job title of the buyer's signer.",
+      "role": "company"
     },
     {
       "code": "buying_company_license",
       "label": "General Contractor License",
       "type": "text",
-      "description": "Buyer's contractor license number."
+      "description": "Buyer's contractor license number.",
+      "role": "company"
     },
     {
       "code": "selling_company_name",
       "label": "Subcontractor Name",
       "type": "text",
-      "description": "Legal name of the subcontractor (the seller)."
+      "description": "Legal name of the subcontractor (the seller).",
+      "role": "party"
     },
     {
       "code": "selling_company_dba",
       "label": "Subcontractor DBA",
       "type": "text",
-      "description": "Trade name the subcontractor does business as."
+      "description": "Trade name the subcontractor does business as.",
+      "role": "party"
     },
     {
       "code": "selling_company_issuing_office_address",
       "label": "Subcontractor Address",
       "type": "address",
-      "description": "Full address of the seller's office."
+      "description": "Full address of the seller's office.",
+      "role": "party"
     },
     {
       "code": "selling_company_license_number",
       "label": "Subcontractor License Number",
       "type": "text",
-      "description": "Seller's contractor license number."
+      "description": "Seller's contractor license number.",
+      "role": "party"
     },
     {
       "code": "selling_company_tin",
       "label": "Subcontractor Tax ID",
       "type": "text",
-      "description": "Seller's taxpayer identification number."
+      "description": "Seller's taxpayer identification number.",
+      "role": "party"
     },
     {
       "code": "selling_company_default_signer_name",
       "label": "Subcontractor Signer Name",
       "type": "text",
-      "description": "Person who signs for the seller."
+      "description": "Person who signs for the seller.",
+      "role": "party"
     },
     {
       "code": "selling_company_default_signer_title",
       "label": "Subcontractor Signer Title",
       "type": "text",
-      "description": "Job title of the seller's signer."
+      "description": "Job title of the seller's signer.",
+      "role": "party"
     },
     {
       "code": "project_name",
       "label": "Project Name",
       "type": "text",
-      "description": "Name of the construction project."
+      "description": "Name of the construction project.",
+      "role": "project"
     },
     {
       "code": "project_number",
       "label": "Project Number",
       "type": "text",
-      "description": "Buyer's internal project number."
+      "description": "Buyer's internal project number.",
+      "role": "project"
     },
     {
       "code": "project_location_address",
       "label": "Project Address",
       "type": "address",
-      "description": "Full address of the job site."
+      "description": "Full address of the job site.",
+      "role": "project"
     },
     {
       "code": "project_owner_name",
       "label": "Project Owner",
       "type": "text",
-      "description": "Company or entity that owns the project."
+      "description": "Company or entity that owns the project.",
+      "role": "project"
     },
     {
       "code": "project_estimated_start_date",
       "label": "Start Date",
       "type": "date",
-      "description": "Date the work starts."
+      "description": "Date the work starts.",
+      "role": "job"
     },
     {
       "code": "project_estimated_end_date",
       "label": "Completion Date",
       "type": "date",
-      "description": "Date the work must be substantially complete."
+      "description": "Date the work must be substantially complete.",
+      "role": "job"
     },
     {
       "code": "scope_name",
       "label": "Scope Name",
       "type": "text",
-      "description": "Short name of the trade or scope (e.g. Electrical)."
+      "description": "Short name of the trade or scope (e.g. Electrical).",
+      "role": "job"
     },
     {
       "code": "scope_description",
       "label": "Scope Description",
       "type": "long_text",
-      "description": "Description of the work the subcontractor performs."
+      "description": "Description of the work the subcontractor performs.",
+      "role": "job"
     },
     {
       "code": "scope_contract_number",
       "label": "Subcontract Number",
       "type": "text",
-      "description": "Number of this subcontract."
+      "description": "Number of this subcontract.",
+      "role": "job"
     },
     {
       "code": "scope_amount",
       "label": "Contract Amount",
       "type": "currency",
-      "description": "Contract sum in figures, e.g. $10,000.00."
+      "description": "Contract sum in figures, e.g. $10,000.00.",
+      "role": "job"
     },
     {
       "code": "scope_amount_in_words",
       "label": "Contract Amount in Words",
       "type": "text",
-      "description": "Contract sum written out in words."
+      "description": "Contract sum written out in words.",
+      "role": "job"
     },
     {
       "code": "scope_due_date",
       "label": "Scope Due Date",
       "type": "date",
-      "description": "Date the subcontract must be signed by."
+      "description": "Date the subcontract must be signed by.",
+      "role": "job"
     },
     {
       "code": "contract_effective_date",
       "label": "Effective Date",
       "type": "date",
-      "description": "Date the subcontract takes effect, defined in the opening paragraph as the “Effective Date”. Chosen by the person sending the contract; the parties sign as of this date."
+      "description": "Date the subcontract takes effect, defined in the opening paragraph as the “Effective Date”. Chosen by the person sending the contract; the parties sign as of this date.",
+      "role": "job"
     },
     {
       "code": "scope_retainage_percent",
       "label": "Retainage",
       "type": "percent",
-      "description": "Share of each progress payment held back until the work is complete, e.g. ten percent (10%). A business term agreed for each subcontract: never copied from an earlier contract."
+      "description": "Share of each progress payment held back until the work is complete, e.g. ten percent (10%). A business term agreed for each subcontract: never copied from an earlier contract.",
+      "role": "term"
     }
   ]
 }

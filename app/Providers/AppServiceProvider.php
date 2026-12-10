@@ -7,8 +7,10 @@ use App\Services\Docx\DocxReader;
 use App\Services\Mapping\Catalog;
 use App\Services\Mapping\KnowledgeBase;
 use App\Services\Mapping\OpenAiClient;
+use App\Services\Templates\TemplateRepository;
 use Illuminate\Foundation\DevCommands;
 use Illuminate\Http\Client\Factory as Http;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -21,6 +23,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(SampleContracts::class, fn () => new SampleContracts(config('contracts.samples_path')));
         $this->app->singleton(DocxReader::class, fn () => new DocxReader(maxFileBytes: config('contracts.max_file_bytes')));
         $this->app->singleton(Catalog::class, fn () => Catalog::fromFile(config('contracts.catalog_path')));
+        $this->app->bind(TemplateRepository::class, fn () => new TemplateRepository(Storage::disk('local')));
         $this->app->singleton(KnowledgeBase::class, fn () => KnowledgeBase::fromFile(config('contracts.conditions_path')));
         $this->app->bind(OpenAiClient::class, fn ($app) => new OpenAiClient(
             $app->make(Http::class),

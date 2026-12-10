@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Templates\CreateTemplate;
+use App\Http\Controllers\Templates\ListTemplates;
+use App\Http\Controllers\Templates\ShowTemplate;
 use App\Services\Contracts\SampleContracts;
 use App\Services\Docx\DocxReader;
 use Illuminate\Http\Request;
@@ -34,3 +37,8 @@ Route::post('/exports', function (Request $request) {
 
     return ['path' => storage_path('app/private/'.$path), 'bytes' => $request->file('file')->getSize()];
 });
+
+// Named templates (T19): created from the person's own contracts, saved as JSON in storage/app/private/templates.
+Route::post('/templates', CreateTemplate::class);
+Route::get('/templates', ListTemplates::class);
+Route::get('/templates/{id}', ShowTemplate::class)->where('id', '[a-z0-9]{26}');

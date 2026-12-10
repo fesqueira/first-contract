@@ -26,7 +26,7 @@ final class Catalog
         }
 
         return new self(array_map(
-            fn (array $f) => new CatalogField($f['code'], $f['label'], $f['type'], $f['description'] ?? ''),
+            fn (array $f) => new CatalogField($f['code'], $f['label'], $f['type'], $f['description'] ?? '', $f['role'] ?? null),
             $data['merge_fields'],
         ));
     }

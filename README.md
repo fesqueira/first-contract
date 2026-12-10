@@ -32,6 +32,10 @@ Open http://localhost:8000.
 | `app/Services/Docx/Alignment/ParagraphAligner.php` | Lines up the paragraphs of several contracts and classifies each row (identical, values differ, wording differs, only in some) |
 | `app/Services/Docx/Fields/FieldDetector.php` | Finds the values that change between the aligned contracts, locates each one down to the runs, and groups repeated values into fields |
 | `app/Services/Mapping/FieldMapper.php` | Maps each field to a catalog code, finds the values that never change and the scope description: AI suggests, code verifies |
+| `app/Services/Formats/` | Stores values by meaning (dates, cents, percentages), writes every spelling of them (capitals, MM/DD/YYYY, amount in words), reads each one back, and flags contradictions in the uploaded files. Code only, no AI |
+| `app/Services/Templates/` | One named template per kind of contract: analyses the uploaded files (`ContractAnalyzer`), warns about a file that does not look like the others (`OddFileCheck`), and saves the template as JSON with copies of the files (`TemplateCreator`, `TemplateRepository`) |
+| `app/Services/Deviations/` | Business terms the contracts disagree on (retainage): marked "needs a decision", most recent contract suggested, never copied without a decision |
+| `app/Services/Wording/` | Clauses worded differently between the contracts, each wording verbatim with its source; the most recent contract's wording is suggested |
 | `resources/analysis/` | `catalog.json` (merge fields the platform knows) and `conditions.md` (the analysis conditions the mapper reads) |
 | `app/Services/Contracts/SampleContracts.php` | The sample contracts in `resources/contracts/` |
 | `GET /contracts/{file}/structure` | A sample's paragraphs and runs as JSON |
@@ -47,6 +51,8 @@ php artisan docx:align a.docx b.docx --only=wording_differs           # chosen f
 php artisan docx:fields                                               # fields of all samples, with every place they appear
 php artisan docx:map                                                  # catalog code for every field (AI if a key is set)
 php artisan docx:map --rules -v                                       # rule-based fallback, with the reason for each code
+php artisan docx:analyze                                              # families, formats, contradictions, wording, values that need a decision
+php artisan test --group=live                                         # the real AI test (needs OPENAI_API_KEY, costs a fraction of a cent)
 ```
 
 ## AI (optional)
