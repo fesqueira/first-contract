@@ -1,0 +1,112 @@
+name: Deploy
+
+# Every push to first-contract-vue that passes the tests is deployed to Hostinger over SSH.
+#
+# Repository secrets: SSH_HOST, SSH_PORT, SSH_USER, SSH_PRIVATE_KEY, SSH_KNOWN_HOSTS
+# Repository variables: DEPLOY_DOMAIN (e.g. first-contract.simplificatech.pro)
+#
+# On the server: the app lives in ~/apps/first-contract, the site's public_html is a symlink to its
+# public/ folder, .env and storage/ are kept between deploys, and the Basic Auth password file is
+# ~/apps/first-contract.htpasswd (outside the app, never in Git).
+
+on:
+  push:
+    branches: [first-contract-vue]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  APP_DIR: apps/first-contract
+  REMOTE_PHP: /opt/alt/php84/usr/bin/php
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deploy to Hostinger
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: preview
+      url: https://${{ vars.DEPLOY_DOMAIN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: zip, dom, xml, mbstring, fileinfo, intl
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install production dependencies
+        run: composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader
+
+      - name: Build the frontend
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+
+      - name: Protect the site with a password
+        run: |
+          {
+            echo 'AuthType Basic'
+            echo 'AuthName "First Contract preview"'
+            echo "AuthUserFile /home/${{ secrets.SSH_USER }}/apps/first-contract.htpasswd"
+            echo 'Require valid-user'
+            echo
+            cat public/.htaccess
+          } > public/.htaccess.new
+          mv public/.htaccess.new public/.htaccess
+
+      - name: Set up SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          {
+            echo "Host deploy"
+            echo "  HostName ${{ secrets.SSH_HOST }}"
+            echo "  Port ${{ secrets.SSH_PORT }}"
+            echo "  User ${{ secrets.SSH_USER }}"
+            echo "  IdentityFile ~/.ssh/deploy_key"
+            echo "  IdentitiesOnly yes"
+            echo "  BatchMode yes"
+          } > ~/.ssh/config
+
+      - name: Upload the app
+        run: |
+          ssh deploy "mkdir -p $APP_DIR"
+          rsync -az --delete \
+            --exclude '.git/' --exclude '.github/' --exclude 'node_modules/' --exclude 'tests/' \
+            --exclude '.env' --exclude '/storage/' --exclude '/bootstrap/cache/' \
+            --exclude '.phpunit.result.cache' --exclude 'public/hot' \
+            ./ "deploy:$APP_DIR/"
+
+      - name: Finish on the server
+        run: |
+          ssh deploy "bash -s" <<EOF
+          set -euo pipefail
+          cd ~/$APP_DIR
+          test -f .env || { echo '.env is missing on the server'; exit 1; }
+          mkdir -p storage/app/private storage/app/public storage/logs \
+                   storage/framework/cache/data storage/framework/sessions storage/framework/views \
+                   bootstrap/cache
+          $REMOTE_PHP artisan optimize:clear
+          $REMOTE_PHP artisan optimize
+          EOF
+
+      - name: Check the site answers
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://${{ vars.DEPLOY_DOMAIN }}/")
+          echo "Without password: $code (expected 401)"
+          test "$code" = "401"

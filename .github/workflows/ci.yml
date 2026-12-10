@@ -1,14 +1,12 @@
 name: CI
 
 on:
+  # first-contract-vue is tested by the deploy workflow, which calls this one.
   push:
-    branches: [main, first-contract-vue]
+    branches: [main]
   pull_request:
   workflow_dispatch:
-
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  workflow_call:
 
 jobs:
   test:
