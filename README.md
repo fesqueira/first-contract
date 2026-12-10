@@ -29,6 +29,8 @@ Open http://localhost:8000.
 | `resources/js/App.vue` | Root component |
 | `vite.config.js` | Vite with the Laravel, Vue and Tailwind plugins (`@` = `resources/js`) |
 | `app/Services/Docx/DocxReader.php` | Reads a .docx: paragraphs and runs of the body, every header and footer, with each run's position |
+| `app/Services/Docx/Alignment/ParagraphAligner.php` | Lines up the paragraphs of several contracts and classifies each row (identical, values differ, wording differs, only in some) |
+| `app/Services/Docx/Fields/FieldDetector.php` | Finds the values that change between the aligned contracts, locates each one down to the runs, and groups repeated values into fields |
 | `app/Services/Contracts/SampleContracts.php` | The sample contracts in `resources/contracts/` |
 | `GET /contracts/{file}/structure` | A sample's paragraphs and runs as JSON |
 
@@ -38,6 +40,9 @@ Open http://localhost:8000.
 php artisan docx:read subcontract-gulfstream-mechanical.docx          # paragraphs of body, headers, footers
 php artisan docx:read subcontract-gulfstream-mechanical.docx --runs   # plus every run with its offsets
 php artisan docx:read /path/to/any.docx --json                        # the full result
+php artisan docx:align                                                # align all samples, row by row
+php artisan docx:align a.docx b.docx --only=wording_differs           # chosen files, one status
+php artisan docx:fields                                               # fields of all samples, with every place they appear
 ```
 
 ## Tests

@@ -2,7 +2,9 @@
 
 /*
  * T11 specification on the three real sample contracts. They share one template and differ
- * only in values (names, dates, amounts, scope), so nothing should be missing or reworded.
+ * only in values (names, dates, amounts, scope), so nothing should be missing. The scope
+ * description is lowercase prose, so the rules leave it as wording_differs: recognising it
+ * as a value is the AI step (T13).
  */
 
 use App\Services\Contracts\SampleContracts;
@@ -47,12 +49,18 @@ it('aligns every paragraph of the three samples, with nothing missing', function
     expect($this->alignment->rowsWith(AlignmentStatus::OnlyInSome))->toBe([]);
 });
 
-it('finds no wording differences between the samples', function () {
-    expect($this->alignment->rowsWith(AlignmentStatus::WordingDiffers))->toBe([]);
+it('leaves only the scope description as a wording difference, for the AI step', function () {
+    $rows = $this->alignment->rowsWith(AlignmentStatus::WordingDiffers);
+
+    expect($rows)->toHaveCount(1)
+        ->and($rows[0]->texts()[0])->toStartWith('Heating, ventilation and air conditioning systems');
 });
 
-it('marks exactly the rows whose text differs as values_differ', function () {
+it('marks every other row whose text differs as values_differ', function () {
     foreach ($this->alignment->rows as $row) {
+        if (str_starts_with($row->texts()[0] ?? '', 'Heating, ventilation')) {
+            continue;
+        }
         $expected = count(array_unique($row->texts())) === 1 ? AlignmentStatus::Identical : AlignmentStatus::ValuesDiffer;
         expect($row->status)->toBe($expected, implode(' | ', $row->texts()));
     }
@@ -71,7 +79,7 @@ it('pairs the paragraphs that sit in the same place in each contract', function 
     'project table value' => ['Riverside Medical Office Building', 'values_differ', null],
     'subcontract number' => ['NB-2026-031-SC-022', 'values_differ', null],
     'scope clause' => ['1.1 Subcontractor shall furnish', 'values_differ', 'SCOPE OF WORK'],
-    'scope description' => ['Heating, ventilation', 'values_differ', 'SCOPE OF WORK'],
+    'scope description (AI step decides)' => ['Heating, ventilation', 'wording_differs', 'SCOPE OF WORK'],
     'contract documents' => ['1.2 The Work shall be performed', 'identical', 'SCOPE OF WORK'],
     'contract sum' => ['2.1 Contractor shall pay', 'values_differ', 'CONTRACT SUM'],
     'dates' => ['3.1 Subcontractor shall commence', 'values_differ', 'TIME'],
@@ -80,8 +88,9 @@ it('pairs the paragraphs that sit in the same place in each contract', function 
     'indemnity' => ['6.1 To the fullest extent', 'identical', 'INDEMNIFICATION'],
     'notices' => ['7.1 Notices to Contractor', 'values_differ', 'NOTICES'],
     'governing law' => ['8.1 This Subcontract is governed', 'identical', 'GOVERNING LAW'],
-    'signer name' => ['Name: Thomas J. Oyelaran', 'values_differ', 'GOVERNING LAW'],
-    'subcontractor in capitals' => ['GULFSTREAM MECHANICAL SERVICES, INC.', 'values_differ', 'GOVERNING LAW'],
+    'witness line' => ['IN WITNESS WHEREOF', 'identical', 'SIGNATURES'],
+    'signer name' => ['Name: Thomas J. Oyelaran', 'values_differ', 'SIGNATURES'],
+    'subcontractor in capitals' => ['GULFSTREAM MECHANICAL SERVICES, INC.', 'values_differ', 'SIGNATURES'],
 ]);
 
 it('aligns the header and the footer of the samples', function () {

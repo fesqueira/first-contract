@@ -6,7 +6,7 @@
  * API under test
  *   (new ParagraphAligner)->align(list<DocxDocument>): Alignment
  *   Alignment->documents      list<string>        document names, in the order given
- *   Alignment->rows           list<AlignedRow>    in the order of the first (reference) document
+ *   Alignment->rows           list<AlignedRow>    header rows, then body rows, then footer rows; each in the order of the first (reference) document
  *   AlignedRow->story         StoryType           body, header or footer
  *   AlignedRow->heading       ?string             title of the article the row sits in ("PAYMENT"); null before the first article and in headers/footers
  *   AlignedRow->paragraphs    list<?Paragraph>    one slot per document, null where the document has no matching paragraph
@@ -22,15 +22,19 @@
  *   4. Table paragraphs are matched by cell position (table, row, cell).
  *   5. Headers and footers are aligned on their own, matched by section and variant.
  *   6. Empty paragraphs are ignored. Every other paragraph lands in exactly one row.
+ *   7. The signature block (from the paragraph starting "IN WITNESS WHEREOF" to the end of the body) is its own
+ *      group, "SIGNATURES", always the last group of the body. Without that phrase it stays under the last article.
  *
  * Classification (text only, never formatting)
  *   - Text is compared after collapsing whitespace, straightening curly quotes and dropping a leading clause
  *     or article number ("4.1", "ARTICLE 5."), so renumbering alone is not a difference.
  *   - identical: same text in every document.
  *   - values_differ: every difference is value-like: it has a digit, $ or %; or it is made of capitalised
- *     words, number words or month names (connectors such as "and", "of", "&" allowed); or, with three or
- *     more documents, every document has its own text there (no two agree), as per-contract values do.
+ *     words, number words or month names (connectors such as "and", "of", "&" allowed).
  *   - wording_differs: any other difference. A row with both kinds is wording_differs.
+ *   - Per-contract prose such as the scope description is not recognised here: it stays wording_differs, the
+ *     safe side. Telling it apart, finding constant values and mapping values to catalog codes is the AI step
+ *     (T13, RAG over the analysis conditions), which runs on this alignment.
  *   - only_in_some: at least one document has no paragraph in the row.
  */
 
@@ -126,7 +130,7 @@ describe('matching', function () {
         $alignment = alignContracts(baseClauses(), baseClauses(), baseClauses());
 
         expect($alignment->rows)->toHaveCount(count(baseClauses()))
-            ->and(array_unique(array_map(fn ($row) => $row->status, $alignment->rows)))->toBe([AlignmentStatus::Identical])
+            ->and(array_unique(array_map(fn ($row) => $row->status->value, $alignment->rows)))->toBe(['identical'])
             ->and(array_unique(array_map(fn ($row) => $row->similarity, $alignment->rows)))->toBe([1.0])
             ->and(array_map(fn ($row) => $row->texts()[0], $alignment->rows))->toBe(baseClauses());
     });
@@ -289,6 +293,32 @@ describe('matching', function () {
             ->and(rowStarting($alignment, 'Coastal County', 1)->texts()[0])->toBeNull();
     });
 
+    it('groups the signature block on its own and keeps it last, whatever the last article is', function () {
+        $signature = fn (string $signer) => [
+            'IN WITNESS WHEREOF, the parties have executed this Subcontract as of the Effective Date.',
+            ['table' => [['CONTRACTOR:', 'SUBCONTRACTOR:'], ['Name: Daniel R. Whitaker', 'Name: '.$signer]]],
+        ];
+        $a = [...baseClauses(), ...$signature('Thomas J. Oyelaran')];
+        $b = [...baseClauses(), 'ARTICLE 5. ARBITRATION', '5.1 Disputes shall be settled by arbitration in Tampa, Florida.', ...$signature('Angela Brooks-Whitfield')];
+
+        $alignment = alignContracts($a, $b);
+        $witness = rowStarting($alignment, 'IN WITNESS WHEREOF');
+        $signer = rowStarting($alignment, 'Name: Thomas');
+        $headings = array_map(fn ($row) => $row->heading, $alignment->rows);
+
+        expect([$witness->heading, $witness->status])->toBe(['SIGNATURES', AlignmentStatus::Identical])
+            ->and([$signer->heading, $signer->status, $signer->texts()[1]])->toBe(['SIGNATURES', AlignmentStatus::ValuesDiffer, 'Name: Angela Brooks-Whitfield'])
+            ->and(rowStarting($alignment, '5.1 Disputes', 1)->heading)->toBe('ARBITRATION')
+            ->and(array_slice($headings, -5))->toBe(array_fill(0, 5, 'SIGNATURES'))
+            ->and(array_search('SIGNATURES', $headings, true))->toBeGreaterThan(array_search('ARBITRATION', $headings, true));
+    });
+
+    it('leaves signature lines under the last article when there is no “IN WITNESS WHEREOF”', function () {
+        $blocks = [...baseClauses(), ['table' => [['CONTRACTOR:', 'SUBCONTRACTOR:']]]];
+
+        expect(rowStarting(alignContracts($blocks, $blocks), 'CONTRACTOR:')->heading)->toBe('GOVERNING LAW');
+    });
+
     it('aligns headers and footers separately from the body', function () {
         $a = contract(baseClauses(), 'a.docx', header: ['NORTHGATE BUILDERS, INC.', 'Subcontract No. NB-2026-031-SC-022'], footer: ['Gulfstream Mechanical Services, Inc.']);
         $b = contract(baseClauses(), 'b.docx', header: ['NORTHGATE BUILDERS, INC.', 'Subcontract No. NB-2026-047-SC-005'], footer: ['Palmetto Drywall & Framing Co.']);
@@ -378,7 +408,7 @@ describe('classification', function () {
             ->and($row->similarity)->toBeGreaterThan(0.5)->toBeLessThan(1.0);
     });
 
-    it('treats text each of three documents has on its own as values', function () {
+    it('leaves per-contract prose to the AI step, even when every document has its own', function () {
         $scope = 'Heating, ventilation and air conditioning systems, as shown on drawings M-001 through M-305.';
         $alignment = alignContracts(
             clausesWith([$scope => 'heating and cooling systems for the building.']),
@@ -386,7 +416,7 @@ describe('classification', function () {
             clausesWith([$scope => 'complete electrical systems for the four-story building.']),
         );
 
-        expect(rowStarting($alignment, 'heating and cooling')->status)->toBe(AlignmentStatus::ValuesDiffer);
+        expect(rowStarting($alignment, 'heating and cooling')->status)->toBe(AlignmentStatus::WordingDiffers);
     });
 
     it('treats a reworded paragraph that two of three documents share as wording', function () {
