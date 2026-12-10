@@ -43,7 +43,6 @@ const deviationLabels = computed(() => t.value.deviations.map((d) => d.label ?? 
                 <button type="submit" class="rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800" :disabled="!newName.trim()">Save</button>
                 <button type="button" class="px-2 py-2 text-sm text-neutral-600 hover:underline" @click="renaming = false">Cancel</button>
             </form>
-            <button type="button" class="text-sm font-medium text-teal-800 hover:underline" @click="wizard.chooseAnotherTemplate()">Choose another template</button>
         </div>
 
         <section v-for="odd in t.odd_files" :key="odd.document" class="rounded-lg border border-amber-300 bg-amber-50 p-5" role="alert">

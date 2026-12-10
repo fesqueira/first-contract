@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\Templates\CheckJobValues;
 use App\Http\Controllers\Templates\CreateTemplate;
 use App\Http\Controllers\Templates\DeleteTemplate;
+use App\Http\Controllers\Templates\ExtractJob;
 use App\Http\Controllers\Templates\ListTemplates;
 use App\Http\Controllers\Templates\RenameTemplate;
+use App\Http\Controllers\Templates\ShowJobForm;
 use App\Http\Controllers\Templates\ShowTemplate;
 use App\Services\Contracts\SampleContracts;
 use App\Services\Docx\DocxReader;
@@ -46,3 +49,8 @@ Route::get('/templates', ListTemplates::class);
 Route::get('/templates/{id}', ShowTemplate::class)->where('id', '[a-z0-9]{26}');
 Route::patch('/templates/{id}', RenameTemplate::class)->where('id', '[a-z0-9]{26}');
 Route::delete('/templates/{id}', DeleteTemplate::class)->where('id', '[a-z0-9]{26}');
+
+// This job (screen 3): the form, the notes read into it, and how each value will be written.
+Route::get('/templates/{id}/form', ShowJobForm::class)->where('id', '[a-z0-9]{26}');
+Route::post('/templates/{id}/extract', ExtractJob::class)->where('id', '[a-z0-9]{26}');
+Route::post('/templates/{id}/check', CheckJobValues::class)->where('id', '[a-z0-9]{26}');

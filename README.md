@@ -55,6 +55,45 @@ php artisan docx:analyze                                              # families
 php artisan test --group=live                                         # the real AI test (needs OPENAI_API_KEY, costs a fraction of a cent)
 ```
 
+## Try it: example job notes
+
+On screen 1, create a template from the three sample files ("Use Northgate's sample files"), then paste
+one of these on screen 3 ("This job") and click "Fill the form from my notes". Reading notes needs the AI
+key (see below); without it, type the values in the form.
+
+**1. The brief's job, on a project the samples already have (Lakewood)**
+
+```text
+Bayside Concrete Co. for the Lakewood Elementary School Addition project. Scope: concrete foundations and slab on grade. Contract sum: $638,000. Start: July 13, 2026. Completion: November 20, 2026. Signer: Luis Ferreira, Owner. Address: 5100 Gandy Blvd, Tampa, FL 33611. License: CGC1533310.
+```
+
+Expect the project number, address and owner from the Palmetto contract ("Same project as…"), the
+subcontract number NB-2026-047-SC-006 (next after SC-005, to confirm), and "Concrete Work" as a suggested
+scope name to check. Try NB-2026-047-SC-005 as the subcontract number to see a used number refused, or
+"late November" as the completion date to see an unreadable date explained.
+
+**2. An informal email, on the other project the samples have (Riverside)**
+
+```text
+Hi Renee, we're going with Sunshine Glass & Glazing LLC for the windows and storefronts at Riverside Medical Office Building. They'll furnish and install all exterior windows, curtain wall and storefront entrances. Price is $286,400. They can start on August 3, 2026 and finish by 12/11/2026. Their office is 3300 W. Cypress St, Tampa, FL 33607, license CGC1528847. Contract will be signed by Diane Morales, Vice President. Thanks, Daniel
+```
+
+Expect the project details from the most recent Riverside contract (Gulfstream, March 9), the subcontract
+number NB-2026-031-SC-023 (next after the highest one, SC-022), "12/11/2026" read as December 11, 2026,
+and "Daniel" left out: the general contractor is not a field.
+
+**3. A new project, in none of the samples**
+
+```text
+New job: Harbor View Clinic Renovation, project NB-2026-058, at 410 Bayshore Blvd, Tampa, FL 33606, owned by Harbor View Health Group. Subcontractor: Gulf Coast Roofing Inc., 7720 N. Nebraska Ave, Tampa, FL 33604, license CCC1331902. Scope: tear-off and replacement of the low-slope roof with a TPO membrane system. $154,900. Start September 14, 2026, complete October 30, 2026. Signer: Mark Ellison, President.
+```
+
+Expect every value from the notes, nothing taken from the samples, and no subcontract number suggested:
+type one, for example NB-2026-058-SC-001.
+
+In all three the retainage stays empty: the samples' values are shown (5% in the most recent, 10% in the
+others) and Renee decides. The effective date starts as today.
+
 ## AI (optional)
 
 Field mapping uses OpenAI when `OPENAI_API_KEY` is set in `.env` (model `OPENAI_MODEL`, default `gpt-4o-mini`).

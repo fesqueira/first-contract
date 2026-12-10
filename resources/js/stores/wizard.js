@@ -39,6 +39,18 @@ export const useWizard = defineStore('wizard', () => {
     const busy = ref(null);
     const error = ref(null);
 
+    /** Screen 3: the form for this template, Renee's notes, the values (text + where each came from) and how each reads. */
+    const jobForm = ref(null);
+    const notes = ref('');
+    const notesRead = ref(false);
+    const notesMessage = ref(null);
+    const jobValues = ref({});
+    const jobChecks = ref({});
+    const touched = ref({});
+    let checkTimer = null;
+
+    const jobFields = computed(() => (jobForm.value?.groups ?? []).flatMap((g) => g.fields));
+
     const step = computed(() => STEPS[index.value]);
 
     /** Screens that are not needed for this template, and are passed over. */
@@ -60,6 +72,13 @@ export const useWizard = defineStore('wizard', () => {
             case 'wording': {
                 const open = (template.value?.wording ?? []).filter((d) => wordingChoices.value[d.row] === undefined).length;
                 return open ? [`Choose the wording for ${open === 1 ? 'one clause' : `${open} clauses`}.`] : [];
+            }
+            case 'job': {
+                if (!jobForm.value) return ['Loading the form…'];
+                const open = jobFields.value.filter((f) => !jobChecks.value[f.id]?.ok).length;
+                const unchecked = jobFields.value.filter((f) => ['suggested', 'next_number'].includes(jobValues.value[f.id]?.source)).length;
+                if (open) return [`${open === 1 ? 'One value is' : `${open} values are`} still to fill${notesRead.value ? ': see the highlighted fields' : ''}.`];
+                return unchecked ? [`Check ${unchecked === 1 ? 'the suggested value' : `${unchecked} suggested values`} in the form.`] : [];
             }
             default:
                 return [];
@@ -99,6 +118,13 @@ export const useWizard = defineStore('wizard', () => {
         oddFilesKept.value = false;
         wordingChoices.value = { ...(saved?.wording_choices ?? {}) };
         counselFlags.value = [...(saved?.counsel_flags ?? [])];
+        jobForm.value = null;
+        notes.value = '';
+        notesRead.value = false;
+        notesMessage.value = null;
+        jobValues.value = {};
+        jobChecks.value = {};
+        touched.value = {};
         reached.value = index.value;
     }
 
@@ -162,6 +188,67 @@ export const useWizard = defineStore('wizard', () => {
         return saved !== null;
     }
 
+    /** Screen 2: one wording per clause that differs, and the clauses Renee wants counsel to review. */
+    function chooseWording(row, variant) {
+        wordingChoices.value = { ...wordingChoices.value, [row]: variant };
+    }
+
+    function useSuggestions() {
+        const chosen = { ...wordingChoices.value };
+        for (const d of template.value?.wording ?? []) {
+            if (d.suggested !== null && chosen[d.row] === undefined) chosen[d.row] = d.suggested;
+        }
+        wordingChoices.value = chosen;
+    }
+
+    function toggleCounsel(row) {
+        counselFlags.value = counselFlags.value.includes(row) ? counselFlags.value.filter((r) => r !== row) : [...counselFlags.value, row];
+    }
+
+    async function loadJobForm() {
+        if (jobForm.value || !template.value) return;
+        const form = await run('Preparing the form…', () => getJson(`/templates/${template.value.id}/form`));
+        if (!form) return;
+        jobForm.value = form;
+        jobValues.value = { ...form.initial, ...jobValues.value };
+        await checkValues();
+    }
+
+    async function readNotes() {
+        const answer = await run('Reading your notes…', () => post(`/templates/${template.value.id}/extract`, { notes: notes.value }));
+        if (!answer) return;
+        notesRead.value = true;
+        notesMessage.value = answer.message ?? null;
+        // Reading the notes again never replaces what Renee typed herself.
+        const mine = Object.fromEntries(Object.entries(jobValues.value).filter(([, v]) => v.source === 'typed' && v.text.trim()));
+        jobValues.value = { ...jobValues.value, ...answer.values, ...mine };
+        await checkValues();
+    }
+
+    /** Renee types: the value is hers from now on, whatever filled it before. */
+    function setValue(id, text) {
+        jobValues.value = { ...jobValues.value, [id]: { text, source: 'typed' } };
+        clearTimeout(checkTimer);
+        checkTimer = setTimeout(checkValues, 300);
+    }
+
+    function confirmValue(id) {
+        jobValues.value = { ...jobValues.value, [id]: { ...jobValues.value[id], source: 'typed' } };
+    }
+
+    function touch(id) {
+        touched.value = { ...touched.value, [id]: true };
+    }
+
+    async function checkValues() {
+        const values = Object.fromEntries(jobFields.value.map((f) => [f.id, jobValues.value[f.id]?.text ?? '']));
+        try {
+            jobChecks.value = (await post(`/templates/${template.value.id}/check`, { values })).fields;
+        } catch {
+            // The next change checks again; Next stays blocked meanwhile.
+        }
+    }
+
     function chooseAnotherTemplate() {
         useTemplate(null);
         error.value = null;
@@ -175,8 +262,11 @@ export const useWizard = defineStore('wizard', () => {
     return {
         index, reached, step, template, wordingChoices, counselFlags,
         savedTemplates, draft, creating, uploads, oddFilesKept, busy, error,
+        jobForm, jobFields, notes, notesRead, notesMessage, jobValues, jobChecks, touched,
         skipped, problems, isFirst, isLast, canGoNext,
         next, back, goTo, useTemplate,
         loadTemplates, pickTemplate, createTemplate, removeFile, renameTemplate, chooseAnotherTemplate, showCreate,
+        chooseWording, useSuggestions, toggleCounsel,
+        loadJobForm, readNotes, setValue, confirmValue, touch, checkValues,
     };
 });
