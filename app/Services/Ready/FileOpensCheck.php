@@ -28,7 +28,7 @@ final class FileOpensCheck
         }
         foreach (['[Content_Types].xml', '_rels/.rels', 'word/document.xml'] as $required) {
             if (! in_array($required, $names, true)) {
-                $problems[] = "The file is missing {$required}, which Word needs.";
+                $problems[] = "A part Word needs is missing from the file ({$required}).";
             }
         }
 
@@ -39,12 +39,12 @@ final class FileOpensCheck
             }
             $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
             if (! isset($types['overrides']['/'.$name]) && ! isset($types['defaults'][$extension])) {
-                $problems[] = "Word would not know what {$name} is: its type is not declared.";
+                $problems[] = "Word would not know how to open one part of the file ({$name}).";
             }
             if (in_array($extension, ['xml', 'rels'], true)) {
                 $dom = new DOMDocument;
                 if (! @$dom->loadXML((string) $zip->getFromName($name), LIBXML_NONET)) {
-                    $problems[] = "{$name} is damaged: it is not well-formed XML.";
+                    $problems[] = "One part of the file is damaged ({$name}).";
 
                     continue;
                 }
@@ -92,7 +92,7 @@ final class FileOpensCheck
             $target = $link->getAttribute('Target');
             $resolved = str_starts_with($target, '/') ? ltrim($target, '/') : $this->normalise($folder.$target);
             if (! in_array($resolved, $names, true)) {
-                $problems[] = "{$name} points to {$resolved}, which is not in the file.";
+                $problems[] = "The file refers to a part that is not in it ({$resolved}).";
             }
         }
 

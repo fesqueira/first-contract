@@ -3,7 +3,10 @@
     "name": "laravel/laravel",
     "type": "project",
     "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "keywords": [
+        "laravel",
+        "framework"
+    ],
     "license": "MIT",
     "require": {
         "php": "^8.3",
@@ -33,6 +36,16 @@
         }
     },
     "scripts": {
+        "demo": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
+            "@composer install --no-interaction --no-progress",
+            "@php -r \"preg_match('/^APP_KEY=.+/m', file_get_contents('.env')) || passthru(escapeshellarg(PHP_BINARY).' artisan key:generate --ansi');\"",
+            "npm install --ignore-scripts --no-audit --no-fund",
+            "npm run build",
+            "@php -r \"file_exists('public/hot') && unlink('public/hot');\"",
+            "@php artisan serve --ansi"
+        ],
         "setup": [
             "composer install",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",

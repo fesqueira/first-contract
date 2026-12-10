@@ -12,12 +12,20 @@ There is no login and no database: sessions and cache are stored in files under
 
 ## Run it
 
+One command, from a fresh clone:
+
 ```sh
-composer setup   # install PHP and JS deps, create .env, generate the app key, build assets
-composer dev     # Laravel server + Vite dev server with hot reload
+composer run demo
 ```
 
-Open http://localhost:8000.
+It creates `.env` from `.env.example` (and the app key, once), installs the PHP and JS packages, builds
+the front end and serves the app. Open http://127.0.0.1:8000 and click "Use Northgate's sample files".
+To use another port: `SERVER_PORT=8001 composer run demo`.
+
+There is no database and no login. Templates, checked contracts and the reviewers' emails are saved as files under
+`storage/app/private`. The AI key is optional (see below): without it, every step still works.
+
+For development, `composer dev` runs the Laravel server with the Vite dev server and hot reload.
 
 ## Where things are
 
