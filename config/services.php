@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    // In-product AI for the field mapping (T13). Without a key the rules of the analysis conditions are used.
+    'openai' => [
+        'key' => env('OPENAI_API_KEY'),
+        'model' => env('OPENAI_MODEL', 'gpt-4o-mini'),
+        'url' => env('OPENAI_URL', 'https://api.openai.com/v1'),
+        'timeout' => (int) env('OPENAI_TIMEOUT', 30),
+    ],
+
 ];

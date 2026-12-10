@@ -31,6 +31,8 @@ Open http://localhost:8000.
 | `app/Services/Docx/DocxReader.php` | Reads a .docx: paragraphs and runs of the body, every header and footer, with each run's position |
 | `app/Services/Docx/Alignment/ParagraphAligner.php` | Lines up the paragraphs of several contracts and classifies each row (identical, values differ, wording differs, only in some) |
 | `app/Services/Docx/Fields/FieldDetector.php` | Finds the values that change between the aligned contracts, locates each one down to the runs, and groups repeated values into fields |
+| `app/Services/Mapping/FieldMapper.php` | Maps each field to a catalog code, finds the values that never change and the scope description: AI suggests, code verifies |
+| `resources/analysis/` | `catalog.json` (merge fields the platform knows) and `conditions.md` (the analysis conditions the mapper reads) |
 | `app/Services/Contracts/SampleContracts.php` | The sample contracts in `resources/contracts/` |
 | `GET /contracts/{file}/structure` | A sample's paragraphs and runs as JSON |
 
@@ -43,7 +45,16 @@ php artisan docx:read /path/to/any.docx --json                        # the full
 php artisan docx:align                                                # align all samples, row by row
 php artisan docx:align a.docx b.docx --only=wording_differs           # chosen files, one status
 php artisan docx:fields                                               # fields of all samples, with every place they appear
+php artisan docx:map                                                  # catalog code for every field (AI if a key is set)
+php artisan docx:map --rules -v                                       # rule-based fallback, with the reason for each code
 ```
+
+## AI (optional)
+
+Field mapping uses OpenAI when `OPENAI_API_KEY` is set in `.env` (model `OPENAI_MODEL`, default `gpt-4o-mini`).
+The conditions in `resources/analysis/conditions.md` that matter for the contracts are retrieved and sent with
+them. Without a key, or when the AI fails, the same conditions are matched by rules. Either way every
+suggestion is checked by code: the value must exist in every file and fit the catalog field's type.
 
 ## Tests
 
