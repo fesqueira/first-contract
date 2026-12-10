@@ -115,3 +115,33 @@ it('asks for at least two contracts', function () {
 it('returns 404 for an unknown template', function () {
     $this->getJson('/templates/01jzzzzzzzzzzzzzzzzzzzzzzz')->assertNotFound();
 });
+
+it('renames a template', function () {
+    $template = app(TemplateCreator::class)->create('Subcontracts', $this->files, useAi: false);
+
+    $this->patchJson('/templates/'.$template->id, ['name' => '  Northgate subcontracts '])
+        ->assertOk()
+        ->assertJsonPath('name', 'Northgate subcontracts');
+    expect(app(TemplateRepository::class)->find($template->id)->name)->toBe('Northgate subcontracts');
+    $this->patchJson('/templates/'.$template->id, ['name' => ''])->assertUnprocessable();
+    $this->patchJson('/templates/01jzzzzzzzzzzzzzzzzzzzzzzz', ['name' => 'X'])->assertNotFound();
+});
+
+it('deletes a template and its files', function () {
+    $template = app(TemplateCreator::class)->create('Subcontracts', $this->files, useAi: false);
+
+    $this->deleteJson('/templates/'.$template->id)->assertNoContent();
+    Storage::disk('local')->assertMissing('templates/'.$template->id.'/template.json');
+    Storage::disk('local')->assertMissing('templates/'.$template->id.'/sources/1-subcontract-palmetto-drywall.docx');
+    $this->deleteJson('/templates/'.$template->id)->assertNotFound();
+});
+
+it('explains which uploaded file cannot be read, and saves nothing', function () {
+    $broken = UploadedFile::fake()->createWithContent('broken.docx', 'not a word file');
+    $good = new UploadedFile($this->files[0]['path'], $this->files[0]['name'], test: true);
+
+    $this->postJson('/templates', ['files' => [$good, $broken]])
+        ->assertUnprocessable()
+        ->assertJson(['message' => '“broken.docx” is not a Word document (.docx).']);
+    expect(Storage::disk('local')->allFiles())->toBe([]);
+});

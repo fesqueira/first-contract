@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Docx\InvalidDocxException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // A file the person uploads that cannot be read is their mistake, explained on screen, not a server error.
+        $exceptions->dontReport(InvalidDocxException::class);
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

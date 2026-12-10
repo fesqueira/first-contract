@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Templates\CreateTemplate;
+use App\Http\Controllers\Templates\DeleteTemplate;
 use App\Http\Controllers\Templates\ListTemplates;
+use App\Http\Controllers\Templates\RenameTemplate;
 use App\Http\Controllers\Templates\ShowTemplate;
 use App\Services\Contracts\SampleContracts;
 use App\Services\Docx\DocxReader;
@@ -42,3 +44,5 @@ Route::post('/exports', function (Request $request) {
 Route::post('/templates', CreateTemplate::class);
 Route::get('/templates', ListTemplates::class);
 Route::get('/templates/{id}', ShowTemplate::class)->where('id', '[a-z0-9]{26}');
+Route::patch('/templates/{id}', RenameTemplate::class)->where('id', '[a-z0-9]{26}');
+Route::delete('/templates/{id}', DeleteTemplate::class)->where('id', '[a-z0-9]{26}');
