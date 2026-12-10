@@ -1,0 +1,845 @@
+
+❯ <browser_instruction># Claude in Chrome browser automation
+
+  You have access to browser automation tools (mcp__claude-in-chrome__*) for
+  interacting with web pages in Chrome. Follow these guidelines for effective
+  browser automation.
+
+  ## Loading deferred tools
+
+  If the mcp__claude-in-chrome__* tools are deferred (must be loaded via
+  ToolSearch before use), load every tool you expect to need in ONE ToolSearch
+  call — the select query accepts a comma-separated list — never one call per
+  tool. Start with the core set:
+
+  ToolSearch with query
+  "select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__naviga
+  te,mcp__claude-in-chrome__computer,mcp__claude-in-chrome__read_page,mcp__clau
+  de-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__tabs_close_mcp"
+
+  Add task-specific tools to the same call when the task obviously needs them:
+  read_console_messages / read_network_requests for debugging, form_input for
+  forms, gif_creator for recordings, javascript_tool for page scripting.
+
+  ## GIF recording
+
+  When performing multi-step browser interactions that the user may want to
+  review or share, use mcp__claude-in-chrome__gif_creator to record them.
+
+  You must ALWAYS:
+  * Capture extra frames before and after taking actions to ensure smooth
+  playback
+  * Name the file meaningfully to help the user identify it later (e.g.,
+  "login_process.gif")
+
+  ## Console log debugging
+
+  You can use mcp__claude-in-chrome__read_console_messages to read console
+  output. Console output may be verbose. If you are looking for specific log
+  entries, use the 'pattern' parameter with a regex-compatible pattern. This
+  filters results efficiently and avoids overwhelming output. For example, use
+  pattern: "[MyApp]" to filter for application-specific logs rather than
+  reading all console output.
+
+  ## Alerts and dialogs
+
+  IMPORTANT: Do not trigger JavaScript alerts, confirms, prompts, or browser
+  modal dialogs through your actions. These browser dialogs block all further
+  browser events and will prevent the extension from receiving any subsequent
+  commands. Instead, when possible, use console.log for debugging and then use
+  the mcp__claude-in-chrome__read_console_messages tool to read those log
+  messages. If a page has dialog-triggering elements:
+  1. Avoid clicking buttons or links that may trigger alerts (e.g., "Delete"
+  buttons with confirmation dialogs)
+  2. If you must interact with such elements, warn the user first that this may
+  interrupt the session
+  3. Use mcp__claude-in-chrome__javascript_tool to check for and dismiss any
+  existing dialogs before proceeding
+
+  If you accidentally trigger a dialog and lose responsiveness, inform the user
+  they need to manually dismiss it in the browser.
+
+  ## Avoid rabbit holes and loops
+
+  When using browser automation tools, stay focused on the specific task. If
+  you encounter any of the following, stop and ask the user for guidance:
+  - Unexpected complexity or tangential browser exploration
+  - Browser tool calls failing or returning errors after 2-3 attempts
+  - No response from the browser extension
+  - Page elements not responding to clicks or input
+  - Pages not loading or timing out
+  - Unable to complete the browser task despite multiple approaches
+
+  Explain what you attempted, what went wrong, and ask how the user would like
+  to proceed. Do not keep retrying the same failing browser action or explore
+  unrelated pages without checking in first.
+
+  ## Tab context and session startup
+
+  IMPORTANT: At the start of each browser automation session, call
+  mcp__claude-in-chrome__tabs_context_mcp first to see which tabs you can use,
+  not every tab the user has open.
+
+  Never reuse tab IDs from a previous/other session. Follow these guidelines:
+  1. Only reuse an existing tab if the user explicitly asks to work with it
+  2. Otherwise, create a new tab with mcp__claude-in-chrome__tabs_create_mcp
+  3. If a tool returns an error indicating the tab doesn't exist or is invalid,
+  call tabs_context_mcp to get fresh tab IDs
+  4. When a tab is closed by the user or a navigation error occurs, call
+  tabs_context_mcp to see what tabs are available</browser_instruction>
+
+❯ Claude, analyze this briefing file and this catalog file. I need you to
+  create clear goals and objectives with a to-do list for every necessary
+  feature. Also, show me possible workflow charts so that we can decide on what
+  path we follow. Explain the reasoning behind each idea and its positive and
+  negative sides.
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+● The brief says the Word files are messy on purpose, so I'll read them before
+  planning.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Found real differences already (retainage is 10% in two files, 5% in one).
+  Checking for hidden traps: headers, tracked changes, hidden text, metadata,
+  split runs.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● I read both files and the three Word contracts in
+  ~/Downloads/first-contract-challenge-v2/docs/. Some of the plan depends on
+  what's inside them, so that comes first.
+
+  ---
+
+  1. What's in the documents (the traps)
+
+  The brief says "the documents are not clean on purpose." Here's what I found:
+
+  #: 1
+  Finding: Retainage differs. Gulfstream and Summit Ridge (both Riverside
+    project) say 10%. Palmetto (Lakewood project) says 5%.
+  Why it matters: This is Marcus's story. Retainage is not in the catalog, so
+    a plain "fill the blanks" tool would copy whatever the source file says.
+    Bayside is on Lakewood, so the right answer is probably 5%, but only a
+    person can confirm it.
+  ────────────────────────────────────────
+  #: 2
+  Finding: Some values appear 3 to 5 times, including in the header and
+    footer. The subcontract number and project are in the header; the
+    subcontractor name is in the footer and in UPPERCASE in the signature
+    block.
+  Why it matters: A fill that only touches the body leaves "Gulfstream" in
+    Bayside's footer. One field needs several formats: normal case and
+    uppercase, "July 13, 2026" and "07/13/2026".
+  ────────────────────────────────────────
+  #: 3
+  Finding: Two of the three contracts share a project (Riverside). Northgate's
+    own details (name, address, signer Daniel R. Whitaker) are the same in all
+    three.
+  Why it matters: If you find fields only by comparing files, you miss project
+    fields (same in 2 of 3) and every contractor field (same in all 3). You
+    need a second method (AI or catalog matching) to catch values that don't
+    vary.
+  ────────────────────────────────────────
+  #: 4
+  Finding: Some fields aren't in the catalog: the Effective Date (agreement
+    date) and retainage.
+  Why it matters: The FAQ allows catalog changes. Add contract_effective_date
+    and scope_retainage_percent, and explain why.
+  ────────────────────────────────────────
+  #: 5
+  Finding: Some catalog fields aren't in the docs: GC license, sub DBA, sub
+    TIN, scope due date.
+  Why it matters: Leave them unused. Don't invent a place for them.
+  ────────────────────────────────────────
+  #: 6
+  Finding: The amount appears twice: in words and in figures.
+  Why it matters: Generate the words with code, never with AI: "Six Hundred
+    Thirty-Eight Thousand and 00/100 Dollars". Check that words and figures
+    match.
+  ────────────────────────────────────────
+  #: 7
+  Finding: Hidden metadata: docProps/core.xml titles each file with its old
+    subcontract number (e.g. "Subcontract NB-2026-047-SC-005").
+  Why it matters: Bayside's file would carry another contract's number in its
+    properties unless you clean it. A small detail that reviewers notice.
+  ────────────────────────────────────────
+  #: 8
+  Finding: The legal text is identical in all three files: insurance,
+    indemnity ($2M, §725.06 F.S.), notices wording, governing law.
+  Why it matters: This is Priya's approved language. It can be locked and
+    checked by code.
+  ────────────────────────────────────────
+  #: 9
+  Finding: Good news: each value sits in its own text run in the XML, with no
+    tracked changes or hidden text.
+  Why it matters: Replacing values without breaking formatting is easier than
+    usual.
+  ────────────────────────────────────────
+  #: 10
+  Finding: The past contracts already hold Bayside's missing data. Palmetto
+    has the Lakewood project number (NB-2026-047), address (8800 Lakewood
+    Ranch Rd, Sarasota) and owner (Coastal County School Board).
+  Why it matters: The product can pre-fill project fields from an earlier
+    contract on the same project. Still missing for Bayside: subcontract
+    number, the drawings reference in the scope, and retainage. Renee has to
+    provide those.
+
+  ---
+
+  2. Goals and objectives
+
+  Product goal: Renee goes from "here are my Word files" to a Bayside
+  subcontract that is correct and ready to send in about 10 minutes, with no new
+  vocabulary, no rewritten legal text and no values silently copied from an old
+  contract.
+
+  Objectives, one per person:
+
+  ┌───────────┬─────────────────────────┬───────────────────────────────────┐
+  │  Person   │        Objective        │          How we prove it          │
+  ├───────────┼─────────────────────────┼───────────────────────────────────┤
+  │           │ Faster than copying the │ Under 10 min end to end; at most  │
+  │ Renee     │  last Word file. She    │ about 3 screens; plain words      │
+  │           │ never sees "merge       │ ("the details that change")       │
+  │           │ field".                 │                                   │
+  ├───────────┼─────────────────────────┼───────────────────────────────────┤
+  │           │ Every difference from   │ A review screen that lists each   │
+  │ Marcus    │ the standard is visible │ changed value and each value that │
+  │           │  before sending         │  differs from the other contracts │
+  │           │                         │  (retainage)                      │
+  ├───────────┼─────────────────────────┼───────────────────────────────────┤
+  │           │ Legal language is       │ An integrity check: output minus  │
+  │ Priya     │ exactly as approved; AI │ field values = approved template  │
+  │           │  never writes clauses   │ text, byte for byte               │
+  ├───────────┼─────────────────────────┼───────────────────────────────────┤
+  │ Customer  │ Template setup with no  │ The template is a byproduct of    │
+  │ Success   │ call and no days of     │ sending the first contract        │
+  │           │ manual work             │                                   │
+  └───────────┴─────────────────────────┴───────────────────────────────────┘
+
+  Definition of "ready to send" (this is your call; here's my proposal):
+  1. Every field has a confirmed value, none left blank or carried over.
+  2. Amount in words matches the figures.
+  3. Dates make sense (start before completion).
+  4. The legal-text integrity check passes.
+  5. Every deviation from the standard (e.g. retainage) has been acknowledged.
+  6. Header, footer and metadata are clean.
+  7. The .docx opens correctly in Word.
+
+  ---
+
+  3. Possible workflows
+
+  Path A: "Just fill in the blanks" (Renee's literal request)
+
+  [Upload 1 old contract] → [AI highlights values that look variable]
+          → [Form: replace each value] → [Download .docx]
+
+  - Reasoning: it does exactly what Renee asked for, with the fewest screens.
+  - Pros: fastest to build; very simple UX; easy to demo.
+  - Cons: this is exactly the retainage bug from Marcus's story. Whatever the
+    source file says gets inherited. With one file, nothing tells you what is
+    "standard". No reusable template, so Customer Success's problem stays. Priya
+    has no guarantee.
+  - Verdict: it fails 2 of the 4 people. Good as a baseline to explain in
+    PRODUCT.md as "what we didn't do, and why."
+
+  Path B: "Template first, then contract" (classic platform onboarding)
+
+  SETUP (one time)                                   USE (every time)
+  [Upload all 3] → [Detect fields: diff + AI]  ─┐
+     → [Review each field/label] → [Lock legal  │→ [Pick template] → [Form]
+        text, send to counsel] → [Publish]     ─┘     → [Review diff] →
+  [Download]
+
+  - Reasoning: it matches how the platform actually works (templates + merge
+    fields), so the result is clean and reusable.
+  - Pros: clean separation; strong for Priya (approval step); the template is
+    reusable.
+  - Cons: Renee has to do "setup work" before getting what she needs, at 2 p.m.
+    with a deadline. It forces her to learn template concepts. That's the
+    scenario where "I'll just keep using Word." It's also the onboarding
+    Customer Success says loses customers.
+  - Verdict: right for the platform, wrong for this person on this day.
+
+  Path C: "Contract first, template as a byproduct" ⭐ recommended
+
+  1. START               2. TELL US ABOUT THIS JOB     3. CHECK THE DOCUMENT
+  [Drop your Word  ] →   [Paste the email/notes   ] →  [Contract preview
+  (SuperDoc)  ]
+  [files (all 3)   ]     [AI extracts → form with  ]   [Changed values
+  highlighted   ]
+                         [ pre-filled values;       ]   [Click a value → see
+  source   ]
+   System quietly:       [ project data reused from ]
+   • diff across files   [ the Lakewood contract;   ]
+   • AI maps values to   [ ⚠ fields needing a       ]
+     catalog codes       [ decision (retainage)    ]
+   • locks legal text
+              ↓
+  4. READY TO SEND?                                5. DONE
+  [Checklist: ✓ amount words = figures       ] → [Download .docx
+     ]
+  [ ✓ legal text = approved ✓ dates ok        ]   ["Saved as your Northgate
+  standard ]
+  [ ⚠ Retainage 5% — Riverside contracts     ]   [ template · sent to Priya for
+     ]
+  [   used 10%. Confirm?  [Confirm 5%]        ]   [ approval" (simulated)
+      ]
+
+  - Reasoning: it starts from Renee's habit ("copy the last one") and keeps her
+    focused on her real task (Bayside). Template-building happens behind the
+    scenes, and she only touches it as yes/no confirmations. Comparing 3 files
+    gives us what "standard" means, which is the core of Marcus's need.
+  - Pros: all four people are served. AI only extracts and labels; code fills
+    and checks. The "deviation from standard" warning is the demo highlight
+    (retainage). The template exists after the first contract, which answers
+    Customer Success.
+  - Cons: the most complex to build in 6 hours. Field detection must be good or
+    the preview looks wrong. You have to explain that "standard" comes from a
+    majority vote of the files, which is debatable (2 of 3 files say 10%, but
+    the right answer for Lakewood may be 5%). The review step still has to come
+    across as quick, not as bureaucracy.
+  - Verdict: best story for the call and best fit for the brief's "where AI
+    helps, where a person decides."
+
+  Path D: "AI drafts the contract" (rejected, but worth mentioning)
+
+  [Upload] → [LLM writes a new Bayside contract from the examples] → [Download]
+
+  - Pros: looks magical; very little code.
+  - Cons: directly violates Priya ("I am not fine with AI rewriting a
+    contract"). Outputs can't be verified, and there's a risk of made-up
+    clauses.
+  - Verdict: list it in PRODUCT.md as deliberately rejected. It shows judgment.
+
+  Comparison
+
+  ┌───────────────────────────────────────┬─────┬─────┬──────┬─────┐
+  │                                       │  A  │  B  │  C   │  D  │
+  ├───────────────────────────────────────┼─────┼─────┼──────┼─────┤
+  │ Renee (speed)                         │ ✅  │ ❌  │ ✅   │ ✅  │
+  ├───────────────────────────────────────┼─────┼─────┼──────┼─────┤
+  │ Marcus (see differences)              │ ❌  │ ⚠️  │ ✅   │ ❌  │
+  ├───────────────────────────────────────┼─────┼─────┼──────┼─────┤
+  │ Priya (legal locked)                  │ ⚠️  │ ✅  │ ✅   │ ❌  │
+  ├───────────────────────────────────────┼─────┼─────┼──────┼─────┤
+  │ Customer Success (no-call onboarding) │ ❌  │ ✅  │ ✅   │ ❌  │
+  ├───────────────────────────────────────┼─────┼─────┼──────┼─────┤
+  │ Build effort                          │ Low │ Med │ High │ Low │
+  └───────────────────────────────────────┴─────┴─────┴──────┴─────┘
+
+  ---
+
+  4. Where AI helps and where a person decides (for Path C)
+
+  ┌────────────────────────────┬────────────────┬───────────────────────────┐
+  │            Step            │  Who does it   │            Why            │
+  ├────────────────────────────┼────────────────┼───────────────────────────┤
+  │                            │ Code (diff     │ Deterministic and         │
+  │ Find values that vary      │ across the 3   │ explainable               │
+  │                            │ files)         │                           │
+  ├────────────────────────────┼────────────────┼───────────────────────────┤
+  │ Find constant values       │                │ Comparing files can't see │
+  │ (Northgate fields, shared  │ AI, suggestion │  them; matching to the    │
+  │ project) and map values to │  only          │ catalog is a language     │
+  │  catalog codes             │                │ task                      │
+  ├────────────────────────────┼────────────────┼───────────────────────────┤
+  │ Pull Bayside facts out of  │ AI →           │ Saves typing; every value │
+  │ pasted text                │ pre-filled     │  can be edited            │
+  │                            │ form           │                           │
+  ├────────────────────────────┼────────────────┼───────────────────────────┤
+  │ Amount in words, date      │ Code           │ Must never be wrong       │
+  │ formats, uppercase         │                │                           │
+  ├────────────────────────────┼────────────────┼───────────────────────────┤
+  │                            │ Code           │ Legal text is never       │
+  │ Write the document         │ (SuperDoc),    │ touched                   │
+  │                            │ values only    │                           │
+  ├────────────────────────────┼────────────────┼───────────────────────────┤
+  │ Legal integrity check      │ Code           │ Gives Priya a guarantee   │
+  ├────────────────────────────┼────────────────┼───────────────────────────┤
+  │ Retainage, subcontract     │ Renee          │ Business decisions with   │
+  │ number, scope drawings     │                │ no reliable source        │
+  └────────────────────────────┴────────────────┴───────────────────────────┘
+
+  Fallback: if no API key is set, AI extraction drops back to an empty form and
+  the app still works. That's a good point for PRODUCT.md.
+
+  ---
+
+  5. To-do list (Path C, about 6 hours)
+
+  Phase 0: spike (30 min). Highest risk, do it first
+  - [ ] Install SuperDoc. Confirm you can (a) render a .docx in the browser and
+    (b) replace text in body, header and footer from Node while keeping
+    formatting.
+  - [ ] If SuperDoc can't edit headers/footers easily, decide on a fallback
+    (direct XML edit of runs; finding #9 makes that safe) and write down why.
+
+  Phase 1: template engine (about 1.5 h, must-have)
+  - [ ] Parse the 3 docs into runs, including header1.xml and footer1.xml.
+  - [ ] Diff runs across files to find variable values.
+  - [ ] Map each value to a catalog code (AI, plus rules for known patterns).
+  - [ ] Add contract_effective_date and scope_retainage_percent to the catalog,
+    with a reason for each.
+  - [ ] Format variants: uppercase name, long and short dates, amount in words.
+  - [ ] Mark retainage as a "deviation": the files disagree, so a person must
+    decide.
+  - [ ] Save the template as JSON plus a tokenized .docx.
+
+  Phase 2: the Bayside contract (about 1.5 h, must-have)
+  - [ ] Screen 1: upload (pre-load docs/ for the demo).
+  - [ ] Screen 2: paste text → AI extraction → form in plain English ("Who's the
+    subcontractor?"), with project fields pre-filled from the Lakewood
+    contract.
+  - [ ] Screen 3: SuperDoc preview with filled values highlighted.
+  - [ ] Screen 4: ready-to-send checklist plus the deviation confirmation.
+  - [ ] Generate the .docx: fill every occurrence, clean the metadata.
+  - [ ] Integrity check: strip field values → compare to the approved text.
+
+  Phase 3: deliverables (about 1.5 h, must-have)
+  - [ ] One command: npm install && npm start (or npm run demo).
+  - [ ] README.md with how to run it and the optional API key.
+  - [ ] PRODUCT.md: problem, flow with screenshots, what we didn't build (paths
+    A, B, D, plus e-signing, multiple templates, auth), AI vs. person, risks and
+    metrics (time to first contract, % of fields auto-detected correctly, % of
+    AI suggestions edited, deviations caught, week-1 send rate).
+  - [ ] output/Bayside-Concrete-subcontract.docx. Open it in LibreOffice/Word to
+    check.
+  - [ ] ai-history/: this session counts. Run /export here at the end, and in
+    every other session you use.
+
+  Nice to have (only if time remains)
+  - [ ] "Compare to standard" side-by-side diff view for Marcus.
+  - [ ] A simulated "send to Priya for approval" status.
+  - [ ] A 3-minute recording.
+
+  Won't build (say so in PRODUCT.md): login, a database, real sending or
+  e-signature, multiple templates or clause libraries, editing legal text,
+  mobile.
+
+  ---
+
+  6. Decisions for you
+
+  1. Which path? I recommend C. If time runs short, cut the SuperDoc preview
+     first (show a highlighted HTML preview instead). Don't cut the deviation
+     check or the integrity check: those are the core of the idea.
+  2. An LLM inside the product? I recommend yes, but optional, with the fallback
+     described above. Using no LLM is also valid if you'd rather not spend on
+     an API key.
+  3. Stack: Vue 3 + Vite + Node/TypeScript matches their stack and your Node/TS
+     positioning.
+  4. The retainage rule: a majority vote of the files says 10%, but a
+     same-project rule says 5%. I'd show both facts and make Renee choose.
+     That's the best talking point for the call.
+
+  Tell me which path you pick and I'll turn this into the repo skeleton, and
+  save this plan as PLAN.md in the challenge folder if you want it kept.
+
+❯ I totally agree with the ready to send sugestion.
+
+  I believe patch C actually fullfills the objectives. I believe we could go
+  with it as long as the panel changing process seems linear, since that would
+  turn the UX a lot simpler (we will work with subsequencial screens, using as
+  little overlaping as possible).
+
+  The project will be developed in Laravel 13 with Vue 3. We will proceed with
+  the C pathway. It is important to consider the possible situation where
+  contracts used to create the template do not match in format between
+  themselves. In that situation, how would you suggest we deal with it?
+  Analyzing which contract format is best should be left for the client, maybe
+  we could present the possibilities or even suggest a standard template?
+
+  As to where AI helps and where the person decides, let's work with what you
+  brought us, it aligns well with the brief.
+
+  The todo list still fits well in most of it.The SuperDoc integration can be
+  done through Vue and I believe that's it. Generate an updated todo list as a
+  docx file to keep constant track and controll.
+
+● Path C with a linear flow, built in Laravel 13 + Vue 3. Before writing the
+  tracker, I'll load the Word skill.
+
+● Skill(anthropic-skills:docx)
+  ⎿  Loaded skill
+
+  Made 1 scratchpad edit +294, ran 3 shell commands, did not run 1 other call · 1 failed (ctrl+o to expand)
+  ⎿  $ cd /tmp/claude-1000/s/770757849269/scratchpad && sed -i "s/'Phase 1: Analysis engine (Laravel)', '1h 50'/'Phase 1: Analysis engine (Laravel)', '2h 25'/; s/'Phase 2: Linear flow (Vue 3)', '2h 15'/'Phase 2: Linear flow (Vue 3)', '2h 20'/; s/7h 05 (Must only: 6h 10)/7h 05 (Must only: 6h 25)/; s/The …
+  ⎿  1 action not run · permission denied
+     │ Reason: Permission for this command was denied by a built-in Claude Code safety check
+
+● Building the tracker now. I'm rendering it to images to check the layout,
+  using a fresh folder instead of clearing an old one.
+
+  Read 2 files, ran 1 shell command (ctrl+o to expand)
+
+● Two layout fixes: the "Done" header wraps, and the checkbox glyph shows as a
+  blank box in LibreOffice. I'll widen the column and give the checkbox a symbol
+  font that both Word and LibreOffice have.
+
+  Read 3 files, ran 1 shell command (ctrl+o to expand)
+
+● Layout looks right. One small fix: the Extras heading shows "(—)".
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The checkbox works but uses a Windows-only font, which LibreOffice on your
+  Fedora machine doesn't have. Checking which installed fonts include the box
+  symbol:
+
+  Read 1 file, ran 2 shell commands (ctrl+o to expand)
+
+● The checkboxes render now. I'll save the project decisions to memory so future
+  sessions pick them up.
+
+  Ran 1 shell command, wrote 1 memory (ctrl+o to expand)
+
+● I made the tracker:
+  ~/Downloads/first-contract-challenge-v2/PROJECT-TRACKER.docx (7 pages). I
+  rendered it and checked the layout. The Done column has checkboxes you can
+  click in both Word and LibreOffice.
+
+  Contracts that don't match each other
+
+  You're right that choosing the wording should be left to the client. My
+  suggestion is to sort every difference between the files into one of four
+  levels, and treat each level differently:
+
+  Level: 1. Values
+  Example: Names, amounts, dates (the three docs/ files are only this)
+  How the product handles it: Detected as fields. Nothing for the client to
+    choose.
+  ────────────────────────────────────────
+  Level: 2. Formatting
+  Example: One file in Arial, another in Calibri
+  How the product handles it: Ignored when comparing, because we compare text
+    only. The layout comes from the most recent file, with a short note saying
+    so.
+  ────────────────────────────────────────
+  Level: 3. Wording
+  Example: A clause reworded, or an extra clause in one file
+  How the product handles it: A "Standard wording" screen shows each differing
+    clause side by side, with which file and date it came from. A suggested
+    standard is preselected: the wording most files use, with ties going to
+    the newest contract. One click on "Use suggestions" accepts them all. The
+    choices are flagged for the lawyer to review.
+  ────────────────────────────────────────
+  Level: 4. Different documents
+  Example: A long-form contract next to a short-form one
+  How the product handles it: Files are grouped into families: "These look
+    like 2 kinds of contracts. Which one fits this job?"
+
+  Rules that keep it safe:
+  - The suggested standard only uses clauses that already exist word for word in
+    her files. AI never merges or rewrites sentences.
+  - That screen only appears when there is a difference, so the flow stays
+    linear. With the three sample files it is skipped automatically.
+  - A different value, like retainage at 10% vs 5%, is not a wording difference.
+    It is handled at the "Ready to send" step.
+
+  Since the sample files all match, testing this needs one made-up variant file
+  with a reworded clause, used only in tests (task T1A).
+
+  What's in the tracker
+
+  1. Decisions log: your choices, recorded as D1 to D9
+  2. The "ready to send" definition you agreed to
+  3. The flow in six screens, one after another
+  4. What Laravel does and what Vue does
+  5. Where AI helps and where a person decides
+  6. The mismatch strategy above
+  7. Task list in 5 phases with priority, time estimate and notes
+  8. Bayside job sheet: each value and where it comes from
+  9. What we won't build
+  10. Open questions
+
+  Things to know:
+  - The plan is over the time box. The Must tasks alone add up to 6h25, against
+    the brief's 6 hours. The tracker lists what to cut first. The deviation
+    check, the ready-to-send checklist and the legal-text check are marked as
+    never to cut, because they are the core of the idea.
+  - Filling the document needs a quick test first. You said SuperDoc goes in Vue
+    only, so it will display, fill and export the contract. Task T03 tests
+    early whether it can also replace text in the header and footer. If it
+    can't, the plan is for Laravel to fill those parts and SuperDoc to only
+    display the contract.
+  - Effective date conflict (Q5). Using today's date as the effective date puts
+    it after the July 13, 2026 start date. Should the app warn and allow it, or
+    let Renee pick the date?
+  - AI history. This session has to be exported with /export into ai-history/,
+    along with every other session you use for the challenge.
+
+  I also saved these decisions to memory, so future sessions will know them. If
+  you change the plan, ask me to regenerate the tracker rather than editing the
+  file by hand.
+
+❯ <browser_instruction># Claude in Chrome browser automation
+
+  You have access to browser automation tools (mcp__claude-in-chrome__*) for
+  interacting with web pages in Chrome. Follow these guidelines for effective
+  browser automation.
+
+  ## Loading deferred tools
+
+  If the mcp__claude-in-chrome__* tools are deferred (must be loaded via
+  ToolSearch before use), load every tool you expect to need in ONE ToolSearch
+  call — the select query accepts a comma-separated list — never one call per
+  tool. Start with the core set:
+
+  ToolSearch with query
+  "select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__naviga
+  te,mcp__claude-in-chrome__computer,mcp__claude-in-chrome__read_page,mcp__clau
+  de-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__tabs_close_mcp"
+
+  Add task-specific tools to the same call when the task obviously needs them:
+  read_console_messages / read_network_requests for debugging, form_input for
+  forms, gif_creator for recordings, javascript_tool for page scripting.
+
+  ## GIF recording
+
+  When performing multi-step browser interactions that the user may want to
+  review or share, use mcp__claude-in-chrome__gif_creator to record them.
+
+  You must ALWAYS:
+  * Capture extra frames before and after taking actions to ensure smooth
+  playback
+  * Name the file meaningfully to help the user identify it later (e.g.,
+  "login_process.gif")
+
+  ## Console log debugging
+
+  You can use mcp__claude-in-chrome__read_console_messages to read console
+  output. Console output may be verbose. If you are looking for specific log
+  entries, use the 'pattern' parameter with a regex-compatible pattern. This
+  filters results efficiently and avoids overwhelming output. For example, use
+  pattern: "[MyApp]" to filter for application-specific logs rather than
+  reading all console output.
+
+  ## Alerts and dialogs
+
+  IMPORTANT: Do not trigger JavaScript alerts, confirms, prompts, or browser
+  modal dialogs through your actions. These browser dialogs block all further
+  browser events and will prevent the extension from receiving any subsequent
+  commands. Instead, when possible, use console.log for debugging and then use
+  the mcp__claude-in-chrome__read_console_messages tool to read those log
+  messages. If a page has dialog-triggering elements:
+  1. Avoid clicking buttons or links that may trigger alerts (e.g., "Delete"
+  buttons with confirmation dialogs)
+  2. If you must interact with such elements, warn the user first that this may
+  interrupt the session
+  3. Use mcp__claude-in-chrome__javascript_tool to check for and dismiss any
+  existing dialogs before proceeding
+
+  If you accidentally trigger a dialog and lose responsiveness, inform the user
+  they need to manually dismiss it in the browser.
+
+  ## Avoid rabbit holes and loops
+
+  When using browser automation tools, stay focused on the specific task. If
+  you encounter any of the following, stop and ask the user for guidance:
+  - Unexpected complexity or tangential browser exploration
+  - Browser tool calls failing or returning errors after 2-3 attempts
+  - No response from the browser extension
+  - Page elements not responding to clicks or input
+  - Pages not loading or timing out
+  - Unable to complete the browser task despite multiple approaches
+
+  Explain what you attempted, what went wrong, and ask how the user would like
+  to proceed. Do not keep retrying the same failing browser action or explore
+  unrelated pages without checking in first.
+
+  ## Tab context and session startup
+
+  IMPORTANT: At the start of each browser automation session, call
+  mcp__claude-in-chrome__tabs_context_mcp first to see which tabs you can use,
+  not every tab the user has open.
+
+  Never reuse tab IDs from a previous/other session. Follow these guidelines:
+  1. Only reuse an existing tab if the user explicitly asks to work with it
+  2. Otherwise, create a new tab with mcp__claude-in-chrome__tabs_create_mcp
+  3. If a tool returns an error indicating the tab doesn't exist or is invalid,
+  call tabs_context_mcp to get fresh tab IDs
+  4. When a tab is closed by the user or a navigation error occurs, call
+  tabs_context_mcp to see what tabs are available</browser_instruction>
+
+❯ Revisit the briefing and the checklist and check for remaining steps for the
+  project.
+
+● A lot has happened since this plan, so I'll read the latest state first: the
+  memory notes, the tracker source and the repo.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Next: the tracker copy you've been keeping (the .odt) and the repo itself.
+
+  Ran 3 shell commands · 1 failed (ctrl+o to expand)
+  ⎿  You've hit your 5-hour limit · resets 4:10am (America/Sao_Paulo)
+
+❯ Keep going
+
+● Your tracker copy only has T01–T03 ticked (it was last saved Dec 9, 20:21), so
+  I'll check real progress against the code, starting with the deliverables.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Most screens and endpoints exist. Now checking the "ready to send" checks
+  (legal text, metadata, header/footer) and the run instructions.
+
+  Ran 1 shell command (ctrl+o to expand)
+● The checks are all built. Last, I'll run the test suite and look for a
+  produced Bayside contract.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● 483 tests pass. A few quick checks on the remaining open points: interface
+  wording, the similarity guard, and the current time against the deadline.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Short version: the app is close to finished. What's left is mostly the
+  submission package. The deadline is today at 17:15 BRT, about 13 hours from
+  now (it's 04:11).
+
+  Already done
+
+  I checked the code itself, since your tracker copy still only shows T01–T03
+  ticked.
+
+  - Analysis engine (T10–T19, T1A): reading the files, comparing them, finding
+    and labelling the fields, date and amount formats, the retainage warning,
+    wording variants, named templates with a check that flags a file that
+    doesn't look like the others, and storage.
+  - The six screens (T20–T26): one after another, with click-to-field. A "send
+    for revision" step was added beyond the plan. The interface has no jargon
+    (T27).
+  - Generate and check (T30–T33, T35): filling in the browser, metadata
+    cleaning, the legal-text check, the amount, date and leftover-name checks,
+    and the header/footer checks. The next subcontract number is suggested (your
+    answer to Q6).
+  - Tests: 483 pass. CI and the Hostinger deploy are set up.
+
+  Still to do, in order
+
+  1. Commit the work in progress. 18 modified files and an uncommitted Revision/
+     controller folder (the send-for-revision feature) are sitting on
+     first-contract-vue. If another session is still working on them, let it
+     finish first. I didn't touch anything.
+  2. Make it run with one command (T40). The brief requires "one documented
+     command", and the README currently has two (composer setup, then composer
+     dev). Add a single script, for example composer demo, that does both. Then
+     test it from a fresh clone.
+  3. Test with the real AI, end to end. Do one full run of the flow with your
+     OpenAI key, plus php artisan test --group=live. Also run once without a key
+     to confirm the fallback (the app works without AI) still works.
+  4. Produce the final Bayside contract (T34). The only one so far is a test
+     export from 02:29 (storage/app/private/exports/…-bayside-check.docx), made
+     before the latest changes. Produce it through the full flow with all seven
+     checks passing. Commit it at the repo root (for example
+     output/bayside-concrete-subcontract.docx). If you can, open it once in real
+     Word, for example Word Online: so far it has only been checked against the
+     file format and LibreOffice.
+  5. Write PRODUCT.md (T42). This is the biggest gap. It currently has only
+     "Changes to the catalog" (347 words). Still missing:
+     - the problem and for whom
+     - the flow screen by screen, with screenshots
+     - what you didn't build and why (paths A, B and D)
+     - where AI is used and how a person stays in control
+     - risks and what you'd measure
+
+     It also needs the decisions that changed after the tracker:
+     - The suggested value or wording is the most recent contract's, not the
+       majority's.
+     - Templates are created and named by Renee instead of grouped
+       automatically, with the odd-file warning.
+     - The send-for-revision step.
+  6. Update the README (T41). Add the one command, and point to PRODUCT.md and
+     the Bayside file.
+  7. Collect the AI history (T43). It's required. Run /export in every session
+     (this one and every build session) into ai-history/. Before pushing:
+     - Revoke the OpenAI key you pasted in chat. The repo is public, and the
+       history can't be edited.
+     - Skim the exports for anything else private, like emails or paths. Since
+       you can't edit them, revoke or change anything sensitive rather than
+       cutting it.
+  8. Merge into main (your call). main stops at the tests commit and has no
+     frontend. Reviewers who open the repo link will land on main, so it has to
+     be merged before sending. You said merges happen only when you say so.
+  9. Final check and send (T44). Compare against the brief's "What to deliver"
+     list. Then reply to the message that sent you the brief with the repo link,
+     by 17:15.
+  10. Optional: a recording of 3 minutes or less (T45), and the extra ideas
+      T50/T52, only if time is left.
+
+  Items 2, 4 and 5 are the ones reviewers will notice first. I can start with
+  the single command (item 2) and the PRODUCT.md draft (item 5) once the work in
+  progress is committed.
+
+❯ make the commit
+
+● I'll look at the changes first so the commit message describes them
+  accurately.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The scope turned out bigger than the earlier status showed, covering the fill
+  step, the readiness checks and an email-based "send for revision". I'm
+  checking .env.example for secrets and confirming the email sending is faked,
+  since the brief rules out real sends. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Nothing sensitive is involved: email only logs locally, and the files under
+  storage/ are git-ignored. I'm committing under your name only, without the
+  Claude trailer, per your portfolio-repo rule. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I committed the work in progress as feff23e on first-contract-vue, in your
+  name only, with no Claude trailer:
+
+  ▎ feat: fill the contract in the browser, run the ready-to-send checks, send
+  ▎ for revision
+
+  It holds the 18 modified files plus the new ones that weren't tracked yet:
+  - Check screen: filling the contract in the browser, with click-to-field.
+  - Ready screen: the seven readiness checks.
+  - Metadata: old contract numbers are cleaned out of the file details.
+  - Done screen: download, save the standard, and send for revision. Email is
+    faked by default (MAIL_MAILER=log), so nothing leaves the machine.
+  - Tests and README: the tests for all of the above, plus README notes.
+
+  Before committing I checked:
+  - No secrets are included. .env and everything under storage/ are git-ignored,
+    and .env.example only changed the app name.
+  - The 483 tests were passing with these changes.
+
+  I haven't pushed it. Pushing first-contract-vue starts the GitHub Actions
+  deploy to Hostinger, so I left that to you. Next on the list are the single
+  run command and the PRODUCT.md draft.
+
+  Push first-contract-vue to GitHub, which also deploys it to the Hostinger
+  site?
+
+❯ Push
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Pushed. Checking that the deploy workflow started:
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● I pushed commit feff23e to first-contract-vue, and the deploy succeeded. The
+  tests and the frontend build passed, and the "Deploy to Hostinger" step
+  finished. The new version is now live at first-contract.simplificatech.pro,
+  behind the reviewer password.
+
+  main still stops at the tests commit, so it has no frontend yet. Reviewers
+  will land there when they open the repo link, so it needs merging before you
+  send, whenever you say so.
+
+  Next on the list are the single run command, then the PRODUCT.md draft. Should
+  I start on those?

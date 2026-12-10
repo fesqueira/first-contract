@@ -1,14 +1,23 @@
 # First Contract
 
-Laravel 13 backend with a Vue 3 frontend served through Vite (`@vitejs/plugin-vue`).
+Takes Northgate's past subcontracts (Word files) and turns them into a new subcontract, ready to send, in about ten
+minutes, saving a reusable template along the way. The legal text is never touched: only the values change, and a
+contract can be downloaded only after seven checks pass. What it does and why: [PRODUCT.md](PRODUCT.md).
 
-There is no login and no database: sessions and cache are stored in files under
-`storage/framework/`, and the queue runs synchronously.
+Laravel 13 (PHP) does the analysis and the checks; Vue 3 runs the six-screen flow; SuperDoc renders, fills and exports
+the Word file in the browser.
+
+| In this repository | |
+| --- | --- |
+| [PRODUCT.md](PRODUCT.md) | The problem, the flow, AI vs people, what was not built, risks and metrics |
+| [`output/`](output/) | The Bayside Concrete contract the app produced (.docx, plus a PDF to read it quickly) |
+| [`ai-history/`](ai-history/) | Every AI session used to build it, exported unedited |
+| [`docs/`](docs/) | The three sample subcontracts from the brief |
 
 ## Requirements
 
-- PHP 8.3+ and Composer
-- Node.js 20+ and npm
+- PHP 8.3+ with the `zip`, `dom` and `mbstring` extensions, and Composer
+- Node.js 20.19+ or 22.12+, and npm
 
 ## Run it
 
@@ -29,13 +38,22 @@ For development, `composer dev` runs the Laravel server with the Vite dev server
 
 ## Where things are
 
+**Front end** (`resources/js`, `@` in imports)
+
 | Path | What it is |
 | --- | --- |
-| `routes/web.php` | Serves the Vue app at `/` |
+| `App.vue`, `components/` | The page: step bar, screen heading, Back/Next footer |
+| `screens/` | One component per screen: `ContractsScreen`, `WordingScreen`, `JobScreen`, `CheckScreen`, `ReadyScreen`, `DoneScreen` |
+| `stores/wizard.js` | The flow's state (Pinia): current screen, template, job values, checks, reviewers, and every call to the back end |
+| `fill.js` | Fills the contract in SuperDoc from the plan the back end sends: values, added and removed clauses, click-to-field |
+| `api.js`, `format.js`, `diff.js` | HTTP helper, display formats, word-level differences between wordings |
 | `resources/views/app.blade.php` | HTML shell that mounts Vue on `#app` |
-| `resources/js/app.js` | Vue entry point |
-| `resources/js/App.vue` | Root component |
-| `vite.config.js` | Vite with the Laravel, Vue and Tailwind plugins (`@` = `resources/js`) |
+
+**Back end** (`app/`)
+
+| Path | What it is |
+| --- | --- |
+| `routes/web.php` | Every HTTP route (listed below); each one is an invokable controller in `app/Http/Controllers/Templates` or `Revision` |
 | `app/Services/Docx/DocxReader.php` | Reads a .docx: paragraphs and runs of the body, every header and footer, with each run's position |
 | `app/Services/Docx/Alignment/ParagraphAligner.php` | Lines up the paragraphs of several contracts and classifies each row (identical, values differ, wording differs, only in some) |
 | `app/Services/Docx/Fields/FieldDetector.php` | Finds the values that change between the aligned contracts, locates each one down to the runs, and groups repeated values into fields |
@@ -43,13 +61,34 @@ For development, `composer dev` runs the Laravel server with the Vite dev server
 | `app/Services/Formats/` | Stores values by meaning (dates, cents, percentages), writes every spelling of them (capitals, MM/DD/YYYY, amount in words), reads each one back, and flags contradictions in the uploaded files. Code only, no AI |
 | `app/Services/Templates/` | One named template per kind of contract: analyses the uploaded files (`ContractAnalyzer`), warns about a file that does not look like the others (`OddFileCheck`), and saves the template as JSON with copies of the files (`TemplateCreator`, `TemplateRepository`) |
 | `app/Services/Deviations/` | Business terms the contracts disagree on (retainage): marked "needs a decision", most recent contract suggested, never copied without a decision |
-| `app/Services/Wording/` | Clauses worded differently between the contracts, each wording verbatim with its source; the most recent contract's wording is suggested |
-| `app/Services/Job/` | Screen 3 and 4: the job form, reading the notes, checking each value, and the edits SuperDoc makes in the browser (`FillPlanBuilder`) |
+| `app/Services/Wording/` | Clauses worded differently, added or removed between the contracts, each wording verbatim with its source; the most recent contract's wording is suggested |
+| `app/Services/Job/` | Screens 3 and 4: the job form, reading the notes (`JobExtractor`, AI), the project and next subcontract number from earlier contracts, checking each value, and the edits SuperDoc makes in the browser (`FillPlanBuilder`) |
 | `app/Services/Ready/` | Screen 5: the seven "ready to send" checks run on the file the browser produced (`ReadinessReport`), including the legal-text integrity check, header and footer checks, and the file-details cleanup |
 | `app/Services/Revision/` | Screen 6: the reviewers' emails (`storage/app/private/reviewers.txt`, one per line) and sending the contract for revision |
 | `resources/analysis/` | `catalog.json` (merge fields the platform knows) and `conditions.md` (the analysis conditions the mapper reads) |
 | `app/Services/Contracts/SampleContracts.php` | The sample contracts in `resources/contracts/` |
-| `GET /contracts/{file}/structure` | A sample's paragraphs and runs as JSON |
+
+## HTTP routes
+
+All JSON except the downloads. No login: the app runs on one machine for one company.
+
+| Method and path | What it does | Screen |
+| --- | --- | --- |
+| `GET /` | The Vue app | all |
+| `GET /templates`, `POST /templates` | List templates; create one from uploaded files or the samples | 1 |
+| `GET`, `PATCH`, `DELETE /templates/{id}` | Show, rename or delete a template | 1 |
+| `GET /templates/{id}/files/{document}` | Download one of the files a template was made from | 1 |
+| `POST /templates/{id}/standard` | Save the wording choices, revision flags and decisions as the standard; also "Mark as reviewed" | 6 |
+| `GET /templates/{id}/form` | The job form, with values reused from earlier contracts | 3 |
+| `POST /templates/{id}/extract` | Read pasted job notes into form values (AI) | 3 |
+| `POST /templates/{id}/check` | Check the job values | 3 |
+| `POST /templates/{id}/fill` | The fill plan SuperDoc applies in the browser | 4 |
+| `POST /templates/{id}/ready` | Run the seven checks on the exported file; returns a token when ready | 5 |
+| `GET /ready/{token}/download` | Download the checked contract (refused unless it is ready) | 6 |
+| `POST /ready/{token}/send` | Email the contract to the selected reviewers | 6 |
+| `GET`, `POST`, `DELETE /reviewers` | List, add or remove a reviewer's email | 6 |
+| `GET /contracts`, `/contracts/{file}`, `/contracts/{file}/structure` | The sample files, and one sample's paragraphs and runs | — |
+| `POST /exports` | Local only (`APP_ENV=local`): keeps a browser export in `storage/app/private/exports` for inspection | — |
 
 ## Inspect a .docx
 
@@ -116,13 +155,20 @@ Out of the box `MAIL_MAILER=log`: nothing leaves the machine, and the email is w
 
 ## AI (optional)
 
-Field mapping uses OpenAI when `OPENAI_API_KEY` is set in `.env` (model `OPENAI_MODEL`, default `gpt-4o-mini`).
-The conditions in `resources/analysis/conditions.md` that matter for the contracts are retrieved and sent with
-them. Without a key, or when the AI fails, the same conditions are matched by rules. Either way every
-suggestion is checked by code: the value must exist in every file and fit the catalog field's type.
+With `OPENAI_API_KEY` set in `.env` (model `OPENAI_MODEL`, default `gpt-4o-mini`), the AI does two things, and only
+suggests:
+
+- **Mapping fields** (screen 1): names each field from the catalog, finds the values that never change and the scope
+  description. The conditions in `resources/analysis/conditions.md` that matter are picked by keyword search (BM25)
+  and sent with the fields. Code checks every suggestion: the value must exist in every file and fit the field's type.
+- **Reading job notes** (screen 3): pre-fills the form; every value is shown, can be edited, and is checked by code.
+
+The AI never writes contract text: amounts in words, date formats and the document itself are written by code.
+Without a key, or when the AI fails, the conditions are matched by rules and the job values are typed in the form.
 
 ## Tests
 
 ```sh
-composer test
+composer test                   # the Pest suite, without the live AI tests (no key needed)
+php artisan test --group=live   # the real AI test (needs OPENAI_API_KEY)
 ```

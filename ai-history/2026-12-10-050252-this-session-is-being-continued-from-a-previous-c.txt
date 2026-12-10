@@ -1,0 +1,881 @@
+  ⎿  Referenced file ../first-contract/resources/js/screens/ReadyScreen.vue
+  ⎿  Referenced file ../first-contract/resources/js/screens/DoneScreen.vue
+  ⎿  Referenced file ../first-contract/README.md
+  ⎿  Referenced file
+     ../first-contract/tests/Feature/Docx/Alignment/SampleAlignmentTest.php
+  ⎿  Referenced file
+     ../first-contract/tests/Unit/Docx/Alignment/ParagraphAlignerTest.php
+
+● 20 fields, and the key is kept on a second run. I'll stop the test server,
+  delete the clone, and update the README's "Run it" section:
+
+● Stop Task
+  ⎿  cd /tmp/claude-1000/s/564497959188/scratchpad/fresh &&
+     SERVER_PORT=8001 composer run demo > ../fresh-demo.log 2>&1 · stopped
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● Task "Serve the project on port 8000" still running in background
+
+● The pkill pattern matched its own shell, so nothing after it ran. I'll redo it
+  without that step:
+
+  Ran 5 shell commands (ctrl+o to expand)
+
+● Yes, the Composer script is ready, and the wording check turned up only one
+  place that needed plainer language.
+
+  Wording: the only hard text was in the "file opens" check, the messages shown
+  when a contract file is damaged. I rewrote them in everyday terms, for example
+  "One part of the file is damaged". The other screens, buttons and error
+  messages were already plain. The only technical term left is ".docx" in the
+  upload hint, and Renee will know what that is.
+
+  Composer script: composer run demo sets everything up and starts the app in
+  one command, from a fresh clone. I tested it on a clean copy on another port:
+  - It creates .env, installs the packages, builds the front end and starts the
+    server.
+  - The app opened, and making a template from the sample files gave 3 documents
+    and 20 fields. That run had no AI key, so it used the version that works
+    without AI.
+  - On a second run it kept the existing app key. The old composer setup made a
+    new key every time, which you'd notice if you set it up twice.
+
+  The README's "Run it" section now shows just that command, with the address to
+  open (http://127.0.0.1:8000) and how to use another port. Before, it needed
+  composer setup and then composer dev. composer dev is still listed for
+  development with live reload.
+
+  Pint passes and all 483 tests pass. Nothing is committed yet: the changes are
+  in README.md, composer.json and FileOpensCheck.php, plus the untracked output/
+  folder with the Bayside contract.
+
+  Still to do before the deadline today at 17:15: PRODUCT.md (T42), the test
+  with a real AI key, and the ai-history export (T43). Before you submit, revoke
+  the API key you pasted in chat earlier, because the ai-history will be
+  public.
+
+❯ Marvelous! Create then the PRODUCT.md
+
+  The project was made to attend all of the problematics brought by Renee,
+  Marcus, Priya and the CS team. We've built it thinking about linear steps and
+  little-to-none learning curve, making it the most intuitive possible with
+  its UX/UI. Even so, we maintained the integrity of the back-end, envisioning
+  the exact needs of a serious and responsable company, hints Priya's and
+  Marcus's concerns. We visioned to attend to the CS team by applying the local
+  contract creation withou the need to make any appointment.
+
+  You must also specify in the PRODUCT.md about the email automation tool that
+  is to be located inside the "Done" screen, and you can explain it that since
+  the feature would have extra demands and due to our short time, we opted to
+  refine the main MVP.
+
+  Remember also to highlight where is the AI that acts and where it is not. The
+  most important parts are always handled by humans and the AI only deals with
+  sugesting data for templates, the human must confirm the precision of such
+  data.
+
+  You can also specify the possible risks, being one of them the keyword
+  choice, that tends to only work well on smaller contracts, and bring out the
+  reasoning behind our choice to go with keywords anyways.
+
+  Make it so that it looks like a complete tutorial of how to use the app, but
+  it must have a maximum of 2 pages.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● There's already a PRODUCT.md in the project. I'll check it before writing:
+
+  Ran 4 shell commands (ctrl+o to expand)
+
+● I have what I need. The current PRODUCT.md only holds the catalog changes
+  (T14). I'll keep that, shortened, and build the full document around it.
+
+● Write(~/Documents/first-contract/PRODUCT.md)
+  ⎿  Couldn't write file
+
+  Read 1 file (ctrl+o to expand)
+
+● Write(~/Documents/first-contract/PRODUCT.md)
+  ⎿  Added 88 lines, removed 18 lines
+       1 -# First contract in 10 minutes
+       1 +# First Contract: from Word files to a contract in 10 minutes
+       2
+       3 -## Changes to the catalog
+       3 +## The problem, and for whom
+       4
+       5 -The catalog (`resources/analysis/catalog.json`) has two new mer
+         -ge fields. Every other field is unchanged.
+       5 +It is 2 p.m. and Renee, Northgate's Operations Manager, has to
+         +send a subcontract today. She will not learn new
+       6 +software: if it is slower than copying the last contract in Wor
+         +d, she goes back to Word. Marcus, the Project Manager,
+       7 +paid 10% retainage when the deal was 5%, because someone copied
+         + an old contract. He wants to see exactly what differs from the
+         + standard.
+       8 +Priya, Northgate's outside counsel, accepts software filling in
+         + names and numbers, never AI rewriting legal text. Customer Suc
+         +cess
+       9 +loses customers who do not send a first contract in their first
+         + week, and onboarding templates takes a call and days of manual
+         + work.
+      10
+       7 -| Code | Label | Type | Why |
+       8 -| --- | --- | --- | --- |
+       9 -| `contract_effective_date` | Effective Date | date | All three
+         - contracts define an "Effective Date" in the opening paragraph
+         -and sign "as of the Effective Date". It is not the start date (
+         -March 9 vs April 20 in the Gulfstream contract), so no existing
+         - field can hold it. Without a field, the old date would stay in
+         - the new contract. |
+      10 -| `scope_retainage_percent` | Retainage | percent | Retainage d
+         -iffers between the files (10%, 5%, 10%). This is the mistake Ma
+         -rcus described: a copied contract kept 10% when the deal was 5%
+         -. As a field, the value is never inherited: Renee confirms it f
+         -or each subcontract before the contract can be sent. |
+      11 +So the contract comes first and the template is a byproduct. Re
+         +nee drops the Word files she already has, and her
+      12 +first contract comes out of them. The template is saved along t
+         +he way, with no call or appointment with Customer Success.
+      13 +The flow is linear: one screen at a time, plain words, no pop-u
+         +ps, so there is almost nothing to learn. Behind the
+      14 +simple screens, the back end works the way a careful company ne
+         +eds: the legal text is locked, every value is checked by
+      15 +code, and nothing can be downloaded until seven checks pass.
+      16
+      12 -The retainage needed a new type, `percent`. It is written in wo
+         -rds and figures ("ten percent (10%)"), and code checks that bot
+         -h parts agree.
+      17 +## How to use it, screen by screen
+      18
+      14 -The signature dates (`03/09/2026`) are not a new field. They ar
+         -e the effective date written as MM/DD/YYYY, so code fills them
+         -from `contract_effective_date`.
+      19 +Run `composer run demo` and open http://127.0.0.1:8000.
+      20
+      16 -Every field also has a `role`, which decides what happens to it
+         -s value in a new contract:
+      21 +1. **Your contracts.** Drop two or more past subcontracts (.doc
+         +x), or click "Use Northgate's sample files". The app
+      22 +   compares them paragraph by paragraph. What changes between t
+         +hem becomes a field, named from the catalog. Everything
+      23 +   else is locked as approved text. The template is kept under
+         +"Your templates" for the next contract.
+      24 +2. **Standard wording** (only when the files disagree). Each cl
+         +ause worded differently is shown side by side, with
+      25 +   the file and date it came from, and the majority wording is
+         +already chosen. "Include this clause" adds or removes a whole
+      26 +   clause found in the files. "Flag for revision" asks the lega
+         +l team to look at it. This screen is skipped when the files agr
+         +ee; "Change the wording" reopens it.
+      27 +3. **This job.** Paste the job notes (an email, a message) and
+         +click "Fill the form from my notes", or type the values.
+      28 +   A project used before brings its details ("Same project as…"
+         +). The next subcontract number is suggested, and a number alrea
+         +dy used is refused.
+      29 +   The retainage stays empty: Renee sees what each file says (5
+         +% in the latest, 10% in the others) and decides.
+      30 +4. **Check the document.** The filled contract in its Word layo
+         +ut, with her values highlighted. Clicking a value jumps
+      31 +   to its field. The side panel lists every value, and any clau
+         +se added or removed.
+      32 +5. **Ready to send.** Renee confirms each deviation from the st
+         +andard, such as the retainage. Seven checks run: every
+      33 +   field confirmed; the amount in words matches the figures; st
+         +art before completion; the text outside the fields is
+      34 +   exactly the approved text; every deviation confirmed; no old
+         + values in the header, footer or file properties; the
+      35 +   file opens in Word. The button stays blocked until all of th
+         +em pass, and each problem is explained in plain words.
+      36 +6. **Done.** Download the .docx. The wording choices are saved
+         +as Northgate's standard. "Send for revision" emails the
+      37 +   contract to the reviewers Renee picks (registered once, kept
+         + for the next contracts), with each flagged clause and
+      38 +   its other versions. "Mark as reviewed" records their answer.
+      39
+      18 -| Role | Fields | In a new contract |
+      19 -| --- | --- | --- |
+      20 -| company | General contractor name, address, signer, license |
+         - Kept: it is Northgate's own data |
+      21 -| party | Subcontractor name, address, license, signer | Entere
+         -d for each contract |
+      22 -| project | Project name, number, address, owner | Reused when
+         -the job is on a project used before |
+      23 -| job | Amount, dates, scope, subcontract number | Entered for
+         -each contract |
+      24 -| term | Retainage | Never copied. When the files disagree, Ren
+         -ee decides, with the most recent contract's value suggested |
+      40 +## Where AI works, and where it does not
+      41
+      26 -Variation alone cannot tell a business term from a per-contract
+         - value: the subcontractor's name and the retainage both change
+         -between files. Only the role can.
+      42 +| Step | Who does it |
+      43 +| --- | --- |
+      44 +| Find what changes between the files | Code (comparison) |
+      45 +| Name each field from the catalog; find values that never chan
+         +ge (Northgate's details); recognise the scope description | AI
+         +suggests; code verifies that the value is in every file and fit
+         +s the field's type |
+      46 +| Read the pasted job notes into the form | AI pre-fills; every
+         + value can be edited and must be confirmed |
+      47 +| Amount in words, date formats, capitals | Code only |
+      48 +| Write the values into the document; check the legal text | Co
+         +de only (SuperDoc writes values, never sentences) |
+      49 +| Retainage, subcontract number, wording, clauses | Renee decid
+         +es; the legal team reviews |
+      50 +
+      51 +The AI only suggests data for the template and the form. A pers
+         +on confirms every value it suggests. The AI never writes
+      52 +a sentence of the contract. Without an API key every step still
+         + works: rules replace the AI, and Renee types the job values.
+      53 +
+      54 +## What we did not build, and why
+      55 +
+      56 +- **Email automation on the Done screen.** The plan is to send
+         +the finished contract to the subcontractor and the
+      57 +  reviewers straight from Done, follow their replies, remind th
+         +ose who have not answered, and record the approval on the
+      58 +  template. That needs a real mail provider, stored contacts, r
+         +eply and bounce handling, and approval tracking. With
+      59 +  about six hours, we refined the main flow instead. Today, "Se
+         +nd for revision" builds the real email but writes it to
+      60 +  the log (`MAIL_MAILER=log`). Setting SMTP values in `.env` se
+         +nds it for real.
+      61 +- **Login, database, e-signature:** the brief says to fake them
+         +. Everything is stored as files under `storage/app/private`.
+      62 +- **Other paths.** Path A (fill the blanks from one file) repea
+         +ts the retainage mistake. Path B (set up the template first)
+      63 +  slows Renee down on day one. Path D (AI drafts the contract)
+         +breaks Priya's rule.
+      64 +- **Editing legal text in the app, a clause library, a mobile l
+         +ayout.** Clauses can only come from Renee's own files.
+      65 +
+      66 +## Changes to the catalog
+      67 +
+      68 +| New field | Why |
+      69 +| --- | --- |
+      70 +| `contract_effective_date` (date) | All three contracts define
+         + an Effective Date that is not the start date (March 9 vs April
+         + 20 in Gulfstream). Without a field, the old date would stay in
+         + the new contract. The signature dates (MM/DD/YYYY) are filled
+         +from it. |
+      71 +| `scope_retainage_percent` (new type `percent`) | It differs b
+         +etween the files (10%, 5%, 10%): Marcus's mistake. As a field,
+         +it is never copied; Renee confirms it each time. Code checks th
+         +e words and the figures agree ("ten percent (10%)"). |
+      72 +
+      73 +Every field also has a role: company data is kept, project data
+         + is reused for the same project, party and job values
+      74 +are entered for each contract, and terms (retainage) are never
+         +copied. The files alone cannot tell retainage from the
+      75 +subcontractor's name, because both change between them. The rol
+         +e can.
+      76 +
+      77 +## Risks
+      78 +
+      79 +- **Keyword search.** To pick which analysis rules the AI reads
+         + with each field, we use keyword search (BM25), not
+      80 +  embeddings. It works well on short contracts like Northgate's
+         +, where a field's words match its rule's words. On long
+      81 +  contracts the same idea appears in many different words, and
+         +keywords can miss the right rule. We chose it anyway.
+      82 +  It gives the same answer every time, so anyone can see why a
+         +rule was picked. It runs offline, with no database and no
+      83 +  extra cost. It also fails safe: code checks every suggestion,
+         + and a value it cannot confirm stays locked legal text,
+      84 +  never a field. For longer contracts, the next step is embeddi
+         +ngs.
+      85 +- **A wrong label that looks right.** If the AI names a field w
+         +rongly but the value fits the type, code cannot catch it.
+      86 +  The highlights on screen 4 and Renee's confirmation are the g
+         +uard.
+      87 +- **Files that drifted further.** The app groups different kind
+         +s of contract, but it was mainly tested on the three samples.
+      88 +- **Job notes leave the machine** when an AI key is set (sent t
+         +o OpenAI). Without a key, nothing leaves the machine.
+      89 +
+      90 +## How we would know it works
+      91 +
+      92 +- Time from first upload to download: 10 minutes or less for th
+         +e first contract, much less for the next ones.
+      93 +- Share of new customers who download a first contract in their
+         + first week, and how many of them needed a call with Customer S
+         +uccess.
+      94 +- Contracts downloaded with changed legal text: must stay at ze
+         +ro.
+      95 +- How often Renee corrects an AI suggestion, per field: the sig
+         +nal for when keyword search stops being enough.
+      96 +- Which of the seven checks block people most, and how often th
+         +e retainage suggestion was changed.
+
+● Now I'll check the claims against the code, and whether it fits in two pages:
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● At 1,376 words it would run to about three pages. I'll tighten it, then render
+  it to PDF to count the pages:
+
+● Write(~/Documents/first-contract/PRODUCT.md)
+  ⎿  Added 55 lines, removed 67 lines
+       2
+       3  ## The problem, and for whom
+       4
+       5 -It is 2 p.m. and Renee, Northgate's Operations Manager, has to
+         -send a subcontract today. She will not learn new
+       6 -software: if it is slower than copying the last contract in Wor
+         -d, she goes back to Word. Marcus, the Project Manager,
+       7 -paid 10% retainage when the deal was 5%, because someone copied
+         - an old contract. He wants to see exactly what differs from the
+         - standard.
+       8 -Priya, Northgate's outside counsel, accepts software filling in
+         - names and numbers, never AI rewriting legal text. Customer Suc
+         -cess
+       9 -loses customers who do not send a first contract in their first
+         - week, and onboarding templates takes a call and days of manual
+         - work.
+       5 +Renee has to send a subcontract today and will not learn new so
+         +ftware: if it is slower than copying the last contract,
+       6 +she goes back to Word. Marcus paid 10% retainage when the deal
+         +was 5%, because an old contract was copied, and wants to
+       7 +see exactly what differs from the standard. Priya accepts softw
+         +are filling in names and numbers, never AI rewriting legal
+       8 +text. Customer Success loses customers who send nothing in thei
+         +r first week, and onboarding takes a call and days of work.
+       9
+      11 -So the contract comes first and the template is a byproduct. Re
+         -nee drops the Word files she already has, and her
+      12 -first contract comes out of them. The template is saved along t
+         -he way, with no call or appointment with Customer Success.
+      13 -The flow is linear: one screen at a time, plain words, no pop-u
+         -ps, so there is almost nothing to learn. Behind the
+      14 -simple screens, the back end works the way a careful company ne
+         -eds: the legal text is locked, every value is checked by
+      15 -code, and nothing can be downloaded until seven checks pass.
+      10 +So the contract comes first and the template is a byproduct: Re
+         +nee drops the Word files she already has, her first
+      11 +contract comes out of them, and the template is saved along the
+         + way, with no appointment with Customer Success. The
+      12 +flow is linear, one screen at a time in plain words, so there i
+         +s almost nothing to learn. Behind it, the back end works
+      13 +the way a careful company needs: legal text locked, every value
+         + checked by code, no download until seven checks pass.
+      14
+      15  ## How to use it, screen by screen
+      16
+      17  Run `composer run demo` and open http://127.0.0.1:8000.
+      18
+      21 -1. **Your contracts.** Drop two or more past subcontracts (.doc
+         -x), or click "Use Northgate's sample files". The app
+      22 -   compares them paragraph by paragraph. What changes between t
+         -hem becomes a field, named from the catalog. Everything
+      23 -   else is locked as approved text. The template is kept under
+         -"Your templates" for the next contract.
+      24 -2. **Standard wording** (only when the files disagree). Each cl
+         -ause worded differently is shown side by side, with
+      25 -   the file and date it came from, and the majority wording is
+         -already chosen. "Include this clause" adds or removes a whole
+      26 -   clause found in the files. "Flag for revision" asks the lega
+         -l team to look at it. This screen is skipped when the files agr
+         -ee; "Change the wording" reopens it.
+      27 -3. **This job.** Paste the job notes (an email, a message) and
+         -click "Fill the form from my notes", or type the values.
+      28 -   A project used before brings its details ("Same project as…"
+         -). The next subcontract number is suggested, and a number alrea
+         -dy used is refused.
+      29 -   The retainage stays empty: Renee sees what each file says (5
+         -% in the latest, 10% in the others) and decides.
+      30 -4. **Check the document.** The filled contract in its Word layo
+         -ut, with her values highlighted. Clicking a value jumps
+      31 -   to its field. The side panel lists every value, and any clau
+         -se added or removed.
+      32 -5. **Ready to send.** Renee confirms each deviation from the st
+         -andard, such as the retainage. Seven checks run: every
+      33 -   field confirmed; the amount in words matches the figures; st
+         -art before completion; the text outside the fields is
+      34 -   exactly the approved text; every deviation confirmed; no old
+         - values in the header, footer or file properties; the
+      35 -   file opens in Word. The button stays blocked until all of th
+         -em pass, and each problem is explained in plain words.
+      36 -6. **Done.** Download the .docx. The wording choices are saved
+         -as Northgate's standard. "Send for revision" emails the
+      37 -   contract to the reviewers Renee picks (registered once, kept
+         - for the next contracts), with each flagged clause and
+      38 -   its other versions. "Mark as reviewed" records their answer.
+      19 +1. **Your contracts.** Drop two or more past subcontracts (.doc
+         +x), or click "Use Northgate's sample files". What
+      20 +   changes between the files becomes a field, named from the ca
+         +talog; everything else is locked as approved text.
+      21 +   The template is kept under "Your templates" for next time.
+      22 +2. **Standard wording** (only when the files disagree). Each cl
+         +ause worded differently is shown side by side with its
+      23 +   source and date; the majority wording is preselected. "Inclu
+         +de this clause" adds or removes a whole clause found in the
+      24 +   files; "Flag for revision" asks the legal team. "Change the
+         +wording" on the template reopens this screen.
+      25 +3. **This job.** Paste the job notes and click "Fill the form f
+         +rom my notes", or type. A known project brings its
+      26 +   details, the next subcontract number is suggested, and a use
+         +d number is refused. Retainage stays empty: Renee sees
+      27 +   what each file says (5% in the latest, 10% in the others) an
+         +d decides.
+      28 +4. **Check the document.** The filled contract in its Word layo
+         +ut, values highlighted; clicking one jumps to its field.
+      29 +5. **Ready to send.** Renee confirms each deviation, such as th
+         +e retainage. Seven checks run: every field confirmed;
+      30 +   amount in words matches the figures; start before completion
+         +; the text outside the fields is exactly the approved
+      31 +   text; deviations confirmed; no old values in header, footer
+         +or file properties; the file opens in Word. Nothing
+      32 +   moves on until all pass, and each problem is explained in pl
+         +ain words.
+      33 +6. **Done.** Download the .docx; the wording choices are saved
+         +as Northgate's standard. "Send for revision" emails the
+      34 +   contract and the flagged clauses to the reviewers Renee tick
+         +s (registered once, kept for next time).
+      35
+      36  ## Where AI works, and where it does not
+      37
+      38  | Step | Who does it |
+      39  | --- | --- |
+      44 -| Find what changes between the files | Code (comparison) |
+      45 -| Name each field from the catalog; find values that never chan
+         -ge (Northgate's details); recognise the scope description | AI
+         -suggests; code verifies that the value is in every file and fit
+         -s the field's type |
+      46 -| Read the pasted job notes into the form | AI pre-fills; every
+         - value can be edited and must be confirmed |
+      47 -| Amount in words, date formats, capitals | Code only |
+      48 -| Write the values into the document; check the legal text | Co
+         -de only (SuperDoc writes values, never sentences) |
+      49 -| Retainage, subcontract number, wording, clauses | Renee decid
+         -es; the legal team reviews |
+      40 +| Find what changes between the files | Code |
+      41 +| Name fields from the catalog; find values that never change;
+         +recognise the scope text | AI suggests; code checks the value i
+         +s in every file and fits the type |
+      42 +| Read the pasted job notes into the form | AI pre-fills; Renee
+         + edits and confirms every value |
+      43 +| Amount in words, date formats, writing values, legal-text che
+         +ck | Code only |
+      44 +| Retainage, subcontract number, wording, clauses | Renee; the
+         +legal team reviews |
+      45
+      51 -The AI only suggests data for the template and the form. A pers
+         -on confirms every value it suggests. The AI never writes
+      52 -a sentence of the contract. Without an API key every step still
+         - works: rules replace the AI, and Renee types the job values.
+      46 +The AI only suggests data for the template and the form, and a
+         +person confirms its precision. It never writes a
+      47 +sentence of the contract. Without an API key every step still w
+         +orks: rules replace it, and Renee types the job values.
+      48
+      49  ## What we did not build, and why
+      50
+      56 -- **Email automation on the Done screen.** The plan is to send
+         -the finished contract to the subcontractor and the
+      57 -  reviewers straight from Done, follow their replies, remind th
+         -ose who have not answered, and record the approval on the
+      58 -  template. That needs a real mail provider, stored contacts, r
+         -eply and bounce handling, and approval tracking. With
+      59 -  about six hours, we refined the main flow instead. Today, "Se
+         -nd for revision" builds the real email but writes it to
+      60 -  the log (`MAIL_MAILER=log`). Setting SMTP values in `.env` se
+         -nds it for real.
+      61 -- **Login, database, e-signature:** the brief says to fake them
+         -. Everything is stored as files under `storage/app/private`.
+      62 -- **Other paths.** Path A (fill the blanks from one file) repea
+         -ts the retainage mistake. Path B (set up the template first)
+      63 -  slows Renee down on day one. Path D (AI drafts the contract)
+         -breaks Priya's rule.
+      64 -- **Editing legal text in the app, a clause library, a mobile l
+         -ayout.** Clauses can only come from Renee's own files.
+      51 +- **Email automation on the Done screen:** sending the contract
+         + to the subcontractor and reviewers from Done,
+      52 +  following replies, reminding, and recording approval. It need
+         +s a mail provider, stored contacts, reply and bounce
+      53 +  handling and approval tracking, so with about six hours we re
+         +fined the main flow instead. Today the revision email is
+      54 +  built for real but written to the log (`MAIL_MAILER=log`); SM
+         +TP values in `.env` send it.
+      55 +- **Login, database, e-signature:** faked, as the brief allows.
+         + Everything is files in `storage/app/private`.
+      56 +- **Paths A, B and D.** Filling blanks from one file repeats th
+         +e retainage mistake; setting up a template first slows
+      57 +  Renee down on day one; AI drafting breaks Priya's rule.
+      58 +- **Editing legal text, a clause library, a mobile layout.** Cl
+         +auses only ever come from Renee's own files.
+      59
+      60  ## Changes to the catalog
+      61
+      68 -| New field | Why |
+      69 -| --- | --- |
+      70 -| `contract_effective_date` (date) | All three contracts define
+         - an Effective Date that is not the start date (March 9 vs April
+         - 20 in Gulfstream). Without a field, the old date would stay in
+         - the new contract. The signature dates (MM/DD/YYYY) are filled
+         -from it. |
+      71 -| `scope_retainage_percent` (new type `percent`) | It differs b
+         -etween the files (10%, 5%, 10%): Marcus's mistake. As a field,
+         -it is never copied; Renee confirms it each time. Code checks th
+         -e words and the figures agree ("ten percent (10%)"). |
+      62 +- `contract_effective_date`: every contract has an Effective Da
+         +te that is not the start date (March 9 vs April 20 in
+      63 +  Gulfstream). Without a field the old date would stay. The MM/
+         +DD/YYYY signature dates are filled from it.
+      64 +- `scope_retainage_percent` (new type `percent`): it differs be
+         +tween the files (10%, 5%, 10%). Each field has a role,
+      65 +  and its role, "term", means it is never copied: Renee confirm
+         +s it every time, and code checks words and figures agree.
+      66
+      73 -Every field also has a role: company data is kept, project data
+         - is reused for the same project, party and job values
+      74 -are entered for each contract, and terms (retainage) are never
+         -copied. The files alone cannot tell retainage from the
+      75 -subcontractor's name, because both change between them. The rol
+         -e can.
+      76 -
+      67  ## Risks
+      68
+      79 -- **Keyword search.** To pick which analysis rules the AI reads
+         - with each field, we use keyword search (BM25), not
+      80 -  embeddings. It works well on short contracts like Northgate's
+         -, where a field's words match its rule's words. On long
+      81 -  contracts the same idea appears in many different words, and
+         -keywords can miss the right rule. We chose it anyway.
+      82 -  It gives the same answer every time, so anyone can see why a
+         -rule was picked. It runs offline, with no database and no
+      83 -  extra cost. It also fails safe: code checks every suggestion,
+         - and a value it cannot confirm stays locked legal text,
+      84 -  never a field. For longer contracts, the next step is embeddi
+         -ngs.
+      85 -- **A wrong label that looks right.** If the AI names a field w
+         -rongly but the value fits the type, code cannot catch it.
+      86 -  The highlights on screen 4 and Renee's confirmation are the g
+         -uard.
+      87 -- **Files that drifted further.** The app groups different kind
+         -s of contract, but it was mainly tested on the three samples.
+      88 -- **Job notes leave the machine** when an AI key is set (sent t
+         -o OpenAI). Without a key, nothing leaves the machine.
+      69 +- **Keyword search.** The AI reads the analysis rules picked by
+         + keyword search (BM25), not embeddings. It works well on
+      70 +  short contracts like Northgate's, where a field's words match
+         + its rule's words; on long contracts the same idea comes
+      71 +  in many words, and keywords can miss the right rule. We chose
+         + it anyway: it gives the same answer every time, so
+      72 +  anyone can see why a rule was picked; it runs offline, with n
+         +o database and no cost; and it fails safe, because code
+      73 +  drops any suggestion it cannot confirm and the text stays loc
+         +ked. Embeddings are the next step for long contracts.
+      74 +- **A wrong label that looks right** passes code if the value f
+         +its the type. Screen 4 and Renee's confirmation are the guard.
+      75 +- **Files that drifted further** are grouped by kind, but testi
+         +ng was mainly on the three samples.
+      76 +- **Job notes go to OpenAI** when a key is set. Without one, no
+         +thing leaves the machine.
+      77
+      78  ## How we would know it works
+      79
+      92 -- Time from first upload to download: 10 minutes or less for th
+         -e first contract, much less for the next ones.
+      93 -- Share of new customers who download a first contract in their
+         - first week, and how many of them needed a call with Customer S
+         -uccess.
+      80 +- Time from first upload to download: 10 minutes or less the fi
+         +rst time, far less after.
+      81 +- Share of new customers with a contract downloaded in week one
+         +, and how many needed a call with Customer Success.
+      82  - Contracts downloaded with changed legal text: must stay at ze
+          ro.
+      95 -- How often Renee corrects an AI suggestion, per field: the sig
+         -nal for when keyword search stops being enough.
+      96 -- Which of the seven checks block people most, and how often th
+         -e retainage suggestion was changed.
+      83 +- How often Renee corrects an AI suggestion, per field: the sig
+         +nal for when keywords stop being enough.
+      84 +- Which checks block people most, and how often the retainage s
+         +uggestion is changed.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● About a third of a page too long. I'll cut more:
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● The file changed on disk while I was trimming, so I'll read the current
+  version before going on:
+
+  Read 1 file (ctrl+o to expand)
+
+● It's my own trim, nothing else changed. With standard 2 cm margins it still
+  runs about 13 lines onto page 3. GitHub prints a bit larger than my test
+  render, so I'll cut more to leave room:
+
+  Read 1 file, ran 3 shell commands (ctrl+o to expand)
+
+● Page 1 looks right, but LibreOffice adds a lot of spacing. About 12 lines
+  still spill over, so I'll make a last pass:
+
+  Read 1 file, ran 3 shell commands (ctrl+o to expand)
+● Over by one line. I'll shorten the measures paragraph:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Written for: the Contracts Connected engineers reviewing the take-home.
+
+  PRODUCT.md is written (PRODUCT.md (../first-contract/PRODUCT.md)). It's 835
+  words and fits on two A4 pages when printed. I measured that by converting it
+  to PDF with standard margins. It covers everything the brief asks for, in this
+  order:
+
+  1. The problem, and for whom: Renee, Marcus, Priya and Customer Success, and
+     how the app answers each one. For Customer Success, the template gets made
+     while Renee makes her first contract, with no call or appointment. Then the
+     linear flow that needs almost no learning, and the back end built for a
+     careful company.
+  2. How to use it, screen by screen: a tutorial that starts with composer run
+     demo, then the six screens using the exact button names from the app.
+  3. Where AI works, and where it does not: a table of who does each step. The
+     AI only suggests data for the template and the form, a person confirms
+     every value, and the AI never writes contract text.
+  4. What we did not build, and why:
+     - The email automation on the Done screen comes first. It would need a mail
+       provider, contacts, and handling replies and bounced emails. With about
+       six hours, we chose to refine the main flow instead.
+     - Paths A, B and D, and why each was ruled out.
+     - What the brief says to fake, such as login, a database and e-signature.
+  5. Risks:
+     - Keyword search, with your reasoning: it works well on short contracts but
+       can miss on long ones. We kept it because it gives the same answer every
+       time, works offline with no database or cost, and is safe when it
+       misses, since code drops any suggestion it can't confirm.
+     - A wrong field name that still fits the field's type.
+  6. How we would know it works: five things to measure. One of them, how often
+     Renee corrects an AI suggestion, tells you when keyword search is no longer
+     enough.
+
+  To stay within two pages I made two cuts you may want to change:
+  - No screenshots. The tracker (T42) asks for them and the brief says they're
+    welcome, but even small ones would push it onto a third page. If you'd
+    rather have them, I can add a row of small thumbnails and shorten the text
+    to make room.
+  - The catalog explanation is one line now. The old PRODUCT.md had a full
+    section on the two new catalog fields (T14) and the field roles. That detail
+    is no longer written anywhere else. I can move it into the README if you
+    want to keep it.
+
+  Still to do before 17:15 today: the test with a real AI key, the ai-history
+  export (T43), and committing when you're ready. Before you submit, revoke the
+  API key you pasted in chat.
+
+❯ And if we do a flowchart instead of prints? Can you manage to fit?
+
+● Yes. GitHub draws Mermaid flowcharts straight from the Markdown, so a
+  left-to-right chart only takes a few lines of page height. I'll add one above
+  the screen list, with the two decisions that matter: screen 2 is skipped when
+  the files agree, and a failed check sends Renee back.
+
+● Update(~/Documents/first-contract/PRODUCT.md)
+  ⎿  Couldn't edit file
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(~/Documents/first-contract/PRODUCT.md)
+  ⎿  Added 16 lines
+      15
+      16  Run `composer run demo` and open http://127.0.0.1:8000.
+      17
+      18 +```mermaid
+      19 +flowchart LR
+      20 +    A["1 · Your contracts<br>drop Word files"] --> B{"Files<br>
+         +agree?"}
+      21 +    B -- no --> C["2 · Standard wording<br>pick clauses"]
+      22 +    B -- yes --> D
+      23 +    C --> D["3 · This job<br>paste notes, confirm"]
+      24 +    D --> E["4 · Check the<br>document"]
+      25 +    E --> F{"5 · Ready to send<br>7 checks pass?"}
+      26 +    F -- no --> D
+      27 +    F -- yes --> G["6 · Done<br>download, send"]
+      28 +    classDef ai fill:#eef4ff,stroke:#5b7fd6
+      29 +    class A,D ai
+      30 +```
+      31 +
+      32 +<sub>Blue: the AI suggests, a person confirms. Everything else
+         +is code or Renee.</sub>
+      33 +
+      34  1. **Your contracts.** Drop two or more past subcontracts (.doc
+          x), or click "Use Northgate's sample files". What
+      35     changes between them becomes a field, named from the catalog
+          ; the rest is locked as approved text and saved as a template.
+      36  2. **Standard wording** (only when the files disagree). Each cl
+          ause worded differently is shown side by side with its
+
+● Now I'll check whether I can draw the chart locally to measure its real
+  height:
+
+  Listed 1 directory (ctrl+o to expand)
+
+● There's a copy of Mermaid bundled with IntelliJ. If a headless Chrome is
+  installed, I can draw the chart with it:
+
+  Searched for 1 pattern · 1 failed (ctrl+o to expand)
+
+● Chrome is installed. I'll render the whole page the way GitHub roughly would,
+  with GitHub's 16px text, the chart drawn by Mermaid, printed on A4. That's a
+  stricter test than LibreOffice:
+
+  Read 2 files, ran 2 shell commands · 1 failed (ctrl+o to expand)
+
+● The chart is about four lines tall and pushes the document over by four lines,
+  so I'm switching to six boxes with the decisions on the arrows and then
+  trimming a few lines. · summary
+
+  Read 1 file, ran 2 shell commands (ctrl+o to expand)
+
+● The chart is readable, and the two blue boxes (screens 1 and 3) mark where the
+  AI suggests. Three lines still spill over. The chart already shows when
+  screen 2 is skipped, so the list can say less:
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Update(~/Documents/first-contract/PRODUCT.md)
+  ⎿  Added 4 lines, removed 5 lines
+      31
+      32  1. **Your contracts.** Drop two or more past subcontracts (.doc
+          x), or click "Use Northgate's sample files". What
+      33     changes between them becomes a field, named from the catalog
+          ; the rest is locked as approved text and saved as a template.
+      34 -2. **Standard wording** (only when the files disagree). Each cl
+         -ause worded differently is shown side by side with its
+      35 -   source and date; the majority wording is preselected. "Inclu
+         -de this clause" adds or removes a whole clause found in the
+      36 -   files; "Flag for revision" asks the legal team. "Change the
+         -wording" on the template reopens this screen.
+      34 +2. **Standard wording.** Differing clauses side by side with so
+         +urce and date, the majority one preselected. "Include
+      35 +   this clause" adds or removes a clause; "Flag for revision" a
+         +sks the legal team; "Change the wording" reopens it.
+      36  3. **This job.** Paste the job notes and click "Fill the form f
+          rom my notes", or type. A known project brings its
+      38 -   details, the next subcontract number is suggested, and a use
+         -d number is refused. Retainage stays empty: Renee sees
+      39 -   what each file says (5% in the latest, 10% in the others) an
+         -d decides.
+      37 +   details and the next subcontract number is suggested. Retain
+         +age stays empty: Renee sees what each file says (5% in
+      38 +   the latest, 10% in the others) and decides.
+      39  4. **Check the document.** The filled contract in its Word layo
+          ut, values highlighted; clicking one jumps to its field.
+      40  5. **Ready to send.** Renee confirms each deviation, such as th
+          e retainage. Seven checks run (fields, amount in words,
+      41     dates, legal text unchanged, deviations, no old values in he
+          ader, footer or properties, file opens in Word); each
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Two lines still spill over. I'll move the chart's legend into the AI section
+  and shorten the measures:
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Yes, it fits. PRODUCT.md now has a flowchart at the top of "How to use it",
+  and the document is still two A4 pages. I checked by printing it from headless
+  Chrome at GitHub's text size, with the chart drawn by the same Mermaid
+  library GitHub uses. Page 2 has a few lines to spare.
+
+  The chart is written in Mermaid, which GitHub draws straight from the
+  Markdown, so there's no image file to keep in sync:
+
+  1 · Your contracts ─files differ→ 2 · Standard wording ─→ 3 · This job → 4 ·
+  Check the document → 5 · Ready to send ─7 checks pass→ 6 · Done
+          └──────────files agree─────────────────────────↗          ↖────────a
+  check fails────────────┘
+
+  - The decisions are on the arrows. It shows when screen 2 is skipped and that
+    a failed check sends Renee back to "This job". I first tried diamonds for
+    the decisions, but with eight boxes in one row the text came out too small.
+  - Screens 1 and 3 are blue. Those are the two places where the AI suggests and
+    Renee confirms. The AI section points back to them ("the blue screens
+    above").
+
+  To make room I cut these, since the chart now shows the flow:
+  - the second paragraph of the problem section;
+  - the parts of screens 2 and 3 that the chart repeats; "Change the wording" is
+    still mentioned;
+  - the list of checks on screen 5, which is shorter now;
+  - the measures, down to four from five. "Which checks block people most" is
+    gone.
+
+  One thing to know: in other Markdown viewers, VS Code's preview for example,
+  the chart only shows as a code block unless Mermaid support is turned on. On
+  GitHub it draws properly.
+
+❯ now make sure the README.md is up to date
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Several parts of the README predate today's work. Before editing, I'll check
+  the facts it states against the code: routes, version requirements, the
+  wording suggestion rule, and what the AI does.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● I found one error in PRODUCT.md that I wrote: the code preselects the most
+  recent contract's wording, not the majority's (WordingDetector.php:15). I'll
+  fix that too. A couple more checks:
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● I have all the facts. Writing the updated README:
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● composer test doesn't run Pint, so that comment is wrong. Checking it and two
+  more claims I just wrote:
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● The standard is saved on screen 6, and "Mark as reviewed" uses the same route.
+  I'll correct that row, the test comment, and the PRODUCT.md mistake:
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Pint passes and all 483 tests pass. A last read of the new top of the README:
+
+  Ran 1 shell command (ctrl+o to expand)
+● The README is up to date with today's code, and checking it turned up one
+  mistake in PRODUCT.md, which I fixed.
+
+  PRODUCT.md correction: I had written that screen 2 preselects the majority
+  wording. The code picks the most recent contract's wording
+  (WordingDetector.php:15
+  (../first-contract/app/Services/Wording/WordingDetector.php#L15)), so screen 2
+  now says "the newest one preselected". The page count doesn't change.
+
+  What changed in the README:
+  - Opening: it now says what the app does and links to PRODUCT.md. A short
+    table points to output/ (the Bayside contract), ai-history/ and docs/.
+  - Requirements: the real minimum Node version is 20.19+ or 22.12+, because
+    Vite 8 needs it. The README used to say 20+. PHP also needs the zip, dom and
+    mbstring extensions.
+  - Where things are: split into front end and back end. The front end now lists
+    the six screens, the store, and fill.js (how SuperDoc fills the contract).
+    These were missing.
+  - New "HTTP routes" table: all 22 routes with what each does and its screen
+    number. Before, the README only mentioned /. POST /exports is marked as
+    local only.
+  - AI section: the AI does two things, naming the fields and reading the job
+    notes. The README only described the first. This section now also mentions
+    keyword search, to match PRODUCT.md, and says the AI never writes contract
+    text.
+  - Tests: the live AI test is now in this section. composer test runs without
+    it, so no key is needed.
+
+  I checked every statement against the code, the route list, composer.json and
+  phpunit.xml. Pint passes and all 483 tests pass.
+
+  git status shows only README.md and PRODUCT.md changed, plus the untracked
+  ai-history/ folder. The demo script and the Bayside contract are already
+  committed. Still to do before 17:15: the test with a real AI key, finishing
+  the ai-history/ export (T43) so it includes this session, and the commit.
+  Before you submit, revoke the API key you pasted in chat.

@@ -29,7 +29,7 @@ flowchart LR
 
 1. **Your contracts.** Drop two or more past subcontracts (.docx), or click "Use Northgate's sample files". What
    changes between them becomes a field, named from the catalog; the rest is locked as approved text and saved as a template.
-2. **Standard wording.** Differing clauses side by side with source and date, the majority one preselected. "Include
+2. **Standard wording.** Differing clauses side by side with source and date, the newest one preselected. "Include
    this clause" adds or removes a clause; "Flag for revision" asks the legal team; "Change the wording" reopens it.
 3. **This job.** Paste the job notes and click "Fill the form from my notes", or type. A known project brings its
    details and the next subcontract number is suggested. Retainage stays empty: Renee sees what each file says (5% in
