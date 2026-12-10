@@ -1,14 +1,16 @@
 <script setup>
-import { watch } from 'vue';
+import { defineAsyncComponent, watch } from 'vue';
 import StepBar from '@/components/StepBar.vue';
 import WizardFooter from '@/components/WizardFooter.vue';
-import CheckScreen from '@/screens/CheckScreen.vue';
 import ContractsScreen from '@/screens/ContractsScreen.vue';
 import DoneScreen from '@/screens/DoneScreen.vue';
 import JobScreen from '@/screens/JobScreen.vue';
 import ReadyScreen from '@/screens/ReadyScreen.vue';
 import WordingScreen from '@/screens/WordingScreen.vue';
 import { useWizard } from '@/stores/wizard';
+
+// SuperDoc is large: it loads when Renee reaches the check screen, not with the first page.
+const CheckScreen = defineAsyncComponent(() => import('@/screens/CheckScreen.vue'));
 
 const wizard = useWizard();
 const screens = { contracts: ContractsScreen, wording: WordingScreen, job: JobScreen, check: CheckScreen, ready: ReadyScreen, done: DoneScreen };

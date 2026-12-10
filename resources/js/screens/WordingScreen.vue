@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import ScreenHeading from '@/components/ScreenHeading.vue';
 import { wordDiff } from '@/diff';
-import { formatDate, plural } from '@/format';
+import { clauseTitle as title, formatDate, plural } from '@/format';
 import { useWizard } from '@/stores/wizard';
 
 const wizard = useWizard();
@@ -11,17 +11,6 @@ const differences = computed(() => t.value?.wording ?? []);
 
 const chosenCount = computed(() => differences.value.filter((d) => wizard.wordingChoices[d.row] !== undefined).length);
 const openSuggestions = computed(() => differences.value.filter((d) => d.suggested !== null && wizard.wordingChoices[d.row] === undefined).length);
-
-/** "GOVERNING LAW" + "8.1 This…" → "Governing law · 8.1"; header and footer clauses are named by where they are. */
-function title(d) {
-    let name = { header: 'Page header', footer: 'Page footer' }[d.story] ?? 'Opening of the contract';
-    if (d.heading) {
-        const text = d.heading.replace(/^ARTICLE\s+\d+\.?\s*/i, '');
-        name = text.charAt(0) + text.slice(1).toLowerCase();
-    }
-    const number = d.variants.map((v) => v.text?.match(/^(\d+(?:\.\d+)+)\s/)?.[1]).find(Boolean);
-    return number ? `${name} · ${number}` : name;
-}
 
 /** The version each one is compared with: the suggestion, or the first version when there is none. */
 function reference(d, i) {
@@ -49,7 +38,7 @@ function reasonForNoSuggestion(d) {
         <div class="mb-6 flex flex-wrap items-center gap-4 rounded-lg border border-neutral-200 bg-white px-5 py-4">
             <p class="text-sm text-neutral-700" aria-live="polite">
                 <span class="font-semibold">{{ chosenCount }} of {{ differences.length }}</span> chosen
-                <template v-if="wizard.counselFlags.length"> · {{ plural(wizard.counselFlags.length, 'clause') }} flagged for counsel</template>
+                <template v-if="wizard.counselFlags.length"> · {{ plural(wizard.counselFlags.length, 'clause') }} flagged for revision</template>
             </p>
             <button
                 type="button"
@@ -89,7 +78,7 @@ function reasonForNoSuggestion(d) {
                                         :checked="wizard.wordingChoices[d.row] === i"
                                         @change="wizard.chooseWording(d.row, i)"
                                     />
-                                    <span class="text-sm font-medium">{{ v.text === null ? 'Leave this clause out' : 'Use this wording' }}</span>
+                                    <span class="text-sm font-medium">{{ v.text === null ? 'Leave this clause out' : d.kind === 'reworded' ? 'Use this wording' : 'Include this clause' }}</span>
                                 </span>
                                 <span v-if="i === d.suggested" class="shrink-0 rounded-full bg-teal-100 px-2 py-0.5 text-xs font-medium text-teal-900">Suggested · most recent</span>
                             </span>
@@ -115,7 +104,7 @@ function reasonForNoSuggestion(d) {
                         <p v-if="d.suggested === null" class="text-sm text-amber-800">No suggestion: {{ reasonForNoSuggestion(d) }} Choose one.</p>
                         <label class="ml-auto flex cursor-pointer items-center gap-2 text-sm text-neutral-700">
                             <input type="checkbox" class="size-4 accent-teal-700" :checked="wizard.counselFlags.includes(d.row)" @change="wizard.toggleCounsel(d.row)" />
-                            Flag for counsel: ask your lawyer to review this clause
+                            Flag for revision: ask your legal team to review this clause
                         </label>
                     </div>
                 </fieldset>
@@ -124,7 +113,7 @@ function reasonForNoSuggestion(d) {
 
         <div class="mt-6 flex flex-col gap-1 text-sm text-neutral-500">
             <p>Highlighted words are the ones that differ from the other version. Every other clause is the same in all your contracts.</p>
-            <p>Flagging a clause does not hold this contract back. The clause is listed for your lawyer when the contract goes to counsel, and the template keeps the flag until counsel has reviewed it.</p>
+            <p>Flagging a clause does not hold this contract back. The clause is named in the email when the contract is sent for revision, and the template keeps the flag until it is marked as reviewed.</p>
         </div>
     </section>
 </template>

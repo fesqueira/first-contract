@@ -36,6 +36,9 @@ Open http://localhost:8000.
 | `app/Services/Templates/` | One named template per kind of contract: analyses the uploaded files (`ContractAnalyzer`), warns about a file that does not look like the others (`OddFileCheck`), and saves the template as JSON with copies of the files (`TemplateCreator`, `TemplateRepository`) |
 | `app/Services/Deviations/` | Business terms the contracts disagree on (retainage): marked "needs a decision", most recent contract suggested, never copied without a decision |
 | `app/Services/Wording/` | Clauses worded differently between the contracts, each wording verbatim with its source; the most recent contract's wording is suggested |
+| `app/Services/Job/` | Screen 3 and 4: the job form, reading the notes, checking each value, and the edits SuperDoc makes in the browser (`FillPlanBuilder`) |
+| `app/Services/Ready/` | Screen 5: the seven "ready to send" checks run on the file the browser produced (`ReadinessReport`), including the legal-text integrity check, header and footer checks, and the file-details cleanup |
+| `app/Services/Revision/` | Screen 6: the reviewers' emails (`storage/app/private/reviewers.txt`, one per line) and sending the contract for revision |
 | `resources/analysis/` | `catalog.json` (merge fields the platform knows) and `conditions.md` (the analysis conditions the mapper reads) |
 | `app/Services/Contracts/SampleContracts.php` | The sample contracts in `resources/contracts/` |
 | `GET /contracts/{file}/structure` | A sample's paragraphs and runs as JSON |
@@ -93,6 +96,15 @@ type one, for example NB-2026-058-SC-001.
 
 In all three the retainage stays empty: the samples' values are shown (5% in the most recent, 10% in the
 others) and Renee decides. The effective date starts as today.
+
+## Sending for revision
+
+On the last screen Renee registers the emails of the people who review contracts (once; they are kept in
+`storage/app/private/reviewers.txt` for the next contracts), ticks one or more, and sends. The email attaches
+the contract and names every clause she flagged, with the wording used and the other versions.
+
+Out of the box `MAIL_MAILER=log`: nothing leaves the machine, and the email is written to
+`storage/logs/laravel.log`. To deliver it, set the `MAIL_*` values in `.env` to a real SMTP server.
 
 ## AI (optional)
 

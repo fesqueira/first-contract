@@ -55,7 +55,7 @@ final class TemplateHydrator
             array_map(fn (array $w) => new WordingDifference(
                 $w['row'], StoryType::from($w['story']), $w['heading'], $w['kind'],
                 array_map(fn (array $v) => new ClauseVariant($v['text'], $v['documents']), $w['variants']),
-                $w['dates'], $w['suggested'],
+                $w['dates'], $w['suggested'], $w['anchors'] ?? [],
             ), $data['wording']),
             $data['text'],
             array_map($this->value(...), (array) $data['decisions']),

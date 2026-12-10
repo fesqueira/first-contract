@@ -43,7 +43,19 @@ final class WordingDetector
         $dates = $rank?->dates ?? array_fill(0, count($alignment->documents), null);
 
         $differences = [];
+        $last = [];
         foreach ($alignment->rows as $index => $row) {
+            // Where a missing clause would go in each contract: after its paragraph of the nearest row above.
+            $anchors = [];
+            foreach (array_keys($alignment->documents) as $d) {
+                $anchors[$d] = $row->paragraphs[$d] === null ? ($last[$row->story->value][$d] ?? -1) : null;
+            }
+            foreach ($row->paragraphs as $d => $paragraph) {
+                if ($paragraph !== null) {
+                    $last[$row->story->value][$d] = $paragraph->index;
+                }
+            }
+
             $kind = match ($row->status) {
                 AlignmentStatus::WordingDiffers => WordingDifference::REWORDED,
                 AlignmentStatus::OnlyInSome => WordingDifference::ADDED_OR_REMOVED,
@@ -63,7 +75,7 @@ final class WordingDetector
             }
             $variants = array_map(fn (array $g) => new ClauseVariant($g['text'], $g['documents']), array_values($groups));
 
-            $differences[] = new WordingDifference($index, $row->story, $row->heading, $kind, $variants, $dates, $this->suggestion($rank, $variants));
+            $differences[] = new WordingDifference($index, $row->story, $row->heading, $kind, $variants, $dates, $this->suggestion($rank, $variants), $kind === WordingDifference::ADDED_OR_REMOVED ? $anchors : []);
         }
 
         return $differences;

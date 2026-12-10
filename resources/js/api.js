@@ -3,17 +3,18 @@
 const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 
 export class ApiError extends Error {
-    constructor(message, status, errors = {}) {
+    constructor(message, status, errors = {}, body = null) {
         super(message);
         this.status = status;
         this.errors = errors;
+        this.body = body;
     }
 }
 
 async function handle(response) {
     const body = response.headers.get('content-type')?.includes('application/json') ? await response.json() : null;
     if (!response.ok) {
-        throw new ApiError(body?.message ?? `The server answered ${response.status}.`, response.status, body?.errors ?? {});
+        throw new ApiError(body?.message ?? `The server answered ${response.status}.`, response.status, body?.errors ?? {}, body);
     }
     return body;
 }

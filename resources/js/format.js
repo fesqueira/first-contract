@@ -13,3 +13,14 @@ export function formatSize(bytes) {
 export function plural(n, one, many = `${one}s`) {
     return `${n} ${n === 1 ? one : many}`;
 }
+
+/** A clause that differs between contracts, by name: "GOVERNING LAW" + "8.1 This…" → "Governing law · 8.1"; header and footer clauses are named by where they are. */
+export function clauseTitle(d) {
+    let name = { header: 'Page header', footer: 'Page footer' }[d.story] ?? 'Opening of the contract';
+    if (d.heading) {
+        const text = d.heading.replace(/^ARTICLE\s+\d+\.?\s*/i, '');
+        name = text.charAt(0) + text.slice(1).toLowerCase();
+    }
+    const number = d.variants.map((v) => v.text?.match(/^(\d+(?:\.\d+)+)\s/)?.[1]).find(Boolean);
+    return number ? `${name} · ${number}` : name;
+}

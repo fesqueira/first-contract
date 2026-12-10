@@ -1,12 +1,21 @@
 <script setup>
-import { computed, onMounted } from 'vue';
+import { computed, nextTick, onMounted } from 'vue';
 import ScreenHeading from '@/components/ScreenHeading.vue';
 import JobField from '@/screens/job/JobField.vue';
 import { plural } from '@/format';
 import { useWizard } from '@/stores/wizard';
 
 const wizard = useWizard();
-onMounted(() => wizard.loadJobForm());
+onMounted(async () => {
+    await wizard.loadJobForm();
+    if (wizard.focusField) {
+        await nextTick();
+        const input = document.getElementById(`field-${wizard.focusField}`);
+        input?.scrollIntoView({ block: 'center' });
+        input?.focus();
+        wizard.focusField = null;
+    }
+});
 
 const filled = computed(() => wizard.jobFields.filter((f) => ['notes', 'suggested', 'earlier_contract', 'next_number'].includes(wizard.jobValues[f.id]?.source)).length);
 const open = computed(() => wizard.jobFields.filter((f) => !wizard.jobChecks[f.id]?.ok).length);

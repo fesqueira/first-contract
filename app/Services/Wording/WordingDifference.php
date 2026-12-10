@@ -28,5 +28,13 @@ final readonly class WordingDifference
         public array $dates,
         /** Index in $variants of the suggested wording: the most recent contract's. Null when that cannot be told. */
         public ?int $suggested,
+        /**
+         * For each contract that lacks the clause, the paragraph (index in that story) after which it
+         * would go there: the paragraph of the nearest row above that this contract has; -1 when it would
+         * be the first. Null for the contracts that have it. Lets a chosen clause be added in the right place.
+         *
+         * @var list<?int>
+         */
+        public array $anchors = [],
     ) {}
 }

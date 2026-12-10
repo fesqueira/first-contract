@@ -141,7 +141,7 @@ final class TemplateSerializer
         return [
             'row' => $w->row, 'story' => $w->story->value, 'heading' => $w->heading, 'kind' => $w->kind,
             'variants' => array_map(fn (ClauseVariant $v) => ['text' => $v->text, 'documents' => $v->documents], $w->variants),
-            'dates' => $w->dates, 'suggested' => $w->suggested,
+            'dates' => $w->dates, 'suggested' => $w->suggested, 'anchors' => $w->anchors,
         ];
     }
 }

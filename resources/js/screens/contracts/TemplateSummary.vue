@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue';
-import { formatDate, plural } from '@/format';
+import { clauseTitle, formatDate, plural } from '@/format';
 import { useWizard } from '@/stores/wizard';
 
 const wizard = useWizard();
@@ -23,6 +23,9 @@ async function saveName() {
 
 const canRemove = (document) => wizard.uploads.length === t.value.documents.length && wizard.uploads[document] !== undefined;
 const deviationLabels = computed(() => t.value.deviations.map((d) => d.label ?? 'a value'));
+const wordingSaved = computed(() => t.value.wording.length > 0 && t.value.wording.every((d) => t.value.wording_choices?.[d.row] !== undefined));
+// Flags saved by an earlier contract, until the legal team has reviewed the clauses.
+const waiting = computed(() => t.value.wording.filter((d) => (t.value.counsel_flags ?? []).includes(d.row)));
 </script>
 
 <template>
@@ -86,9 +89,19 @@ const deviationLabels = computed(() => t.value.deviations.map((d) => d.label ?? 
                 <p v-if="!t.wording.length" class="mt-1 text-sm text-neutral-600">
                     <span class="text-teal-700" aria-hidden="true">✓</span> All {{ t.documents.length }} contracts use the same wording.
                 </p>
+                <p v-else-if="wordingSaved" class="mt-1 text-sm text-neutral-600">
+                    <span class="text-teal-700" aria-hidden="true">✓</span> {{ plural(t.wording.length, 'clause is', 'clauses are') }} worded differently. Your choice is saved as the standard: new contracts use it.
+                </p>
+                <button v-if="wordingSaved" type="button" class="mt-2 text-sm font-medium text-teal-800 underline" @click="wizard.changeWording()">
+                    Change the wording
+                </button>
                 <p v-else class="mt-1 text-sm text-neutral-600">
                     {{ plural(t.wording.length, 'clause is', 'clauses are') }} worded differently. You choose the wording on the next screen.
                 </p>
+                <div v-if="waiting.length" class="mt-3 rounded-md bg-amber-50 p-3 text-sm text-amber-950">
+                    <p class="font-medium">Waiting for revision: {{ waiting.map(clauseTitle).join(', ') }}</p>
+                    <button type="button" class="mt-1 font-medium text-teal-800 underline" @click="wizard.markReviewed()">Mark as reviewed</button>
+                </div>
             </div>
             <div class="rounded-lg border border-neutral-200 bg-white p-5">
                 <p class="font-medium">Values that differ</p>

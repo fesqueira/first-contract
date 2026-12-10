@@ -24,8 +24,19 @@ export const useWizard = defineStore('wizard', () => {
     const template = ref(null);
     /** Chosen wording per clause that differs: row => variant index. */
     const wordingChoices = ref({});
-    /** Rows of clauses flagged for counsel. */
+    /** Rows of clauses flagged for revision by the legal team (saved in the template as counsel_flags). */
     const counselFlags = ref([]);
+    /** Screen 5: the value Renee confirmed for each deviation (retainage), by field id. */
+    const confirmations = ref({});
+    /** Screen 1: Renee asked to change wording already saved, so screen 2 is shown again. */
+    const wordingReopened = ref(false);
+    /** Screen 5: the answer of the seven checks ({token, ready, checks}), or null while they run. */
+    const readiness = ref(null);
+    const readinessError = ref(null);
+    /** Screen 6: the emails registered for revision (null until loaded), the saved standard, the last sending. */
+    const reviewers = ref(null);
+    const standardSaved = ref(false);
+    const sent = ref(null);
 
     /** Screen 1: the saved templates, the files and name of the template being created, and what is going on. */
     const savedTemplates = ref(null);
@@ -49,6 +60,12 @@ export const useWizard = defineStore('wizard', () => {
     const touched = ref({});
     let checkTimer = null;
 
+    /** Screen 4: the filled contract (a clean .docx, no highlights) and any reason it could not be filled. */
+    const contractFile = ref(null);
+    const fillProblems = ref([]);
+    /** A field to put the cursor in when Renee comes back to screen 3 from the document. */
+    const focusField = ref(null);
+
     const jobFields = computed(() => (jobForm.value?.groups ?? []).flatMap((g) => g.fields));
 
     const step = computed(() => STEPS[index.value]);
@@ -58,7 +75,7 @@ export const useWizard = defineStore('wizard', () => {
         const wording = template.value?.wording ?? [];
         const allChosen = wording.every((d) => template.value.wording_choices?.[d.row] !== undefined);
 
-        return { wording: template.value !== null && (wording.length === 0 || allChosen) };
+        return { wording: template.value !== null && (wording.length === 0 || (allChosen && !wordingReopened.value)) };
     });
 
     /** What stops Renee from going on, per screen, in plain words. */
@@ -79,6 +96,15 @@ export const useWizard = defineStore('wizard', () => {
                 const unchecked = jobFields.value.filter((f) => ['suggested', 'next_number'].includes(jobValues.value[f.id]?.source)).length;
                 if (open) return [`${open === 1 ? 'One value is' : `${open} values are`} still to fill${notesRead.value ? ': see the highlighted fields' : ''}.`];
                 return unchecked ? [`Check ${unchecked === 1 ? 'the suggested value' : `${unchecked} suggested values`} in the form.`] : [];
+            }
+            case 'check':
+                if (fillProblems.value.length) return ['The contract could not be filled: see the message above it.'];
+                return contractFile.value ? [] : ['Filling your contract…'];
+            case 'ready': {
+                if (readinessError.value) return ['The checks could not run: see the message above them.'];
+                if (!readiness.value) return ['Checking your contract…'];
+                const failing = readiness.value.checks.filter((c) => !c.ok).length;
+                return failing ? [`${failing === 1 ? 'One check does' : `${failing} checks do`} not pass yet: see the list.`] : [];
             }
             default:
                 return [];
@@ -125,6 +151,14 @@ export const useWizard = defineStore('wizard', () => {
         jobValues.value = {};
         jobChecks.value = {};
         touched.value = {};
+        contractFile.value = null;
+        fillProblems.value = [];
+        confirmations.value = {};
+        wordingReopened.value = false;
+        readiness.value = null;
+        readinessError.value = null;
+        standardSaved.value = false;
+        sent.value = null;
         reached.value = index.value;
     }
 
@@ -188,7 +222,7 @@ export const useWizard = defineStore('wizard', () => {
         return saved !== null;
     }
 
-    /** Screen 2: one wording per clause that differs, and the clauses Renee wants counsel to review. */
+    /** Screen 2: one wording per clause that differs, and the clauses Renee wants the legal team to review. */
     function chooseWording(row, variant) {
         wordingChoices.value = { ...wordingChoices.value, [row]: variant };
     }
@@ -249,6 +283,102 @@ export const useWizard = defineStore('wizard', () => {
         }
     }
 
+    /** The inputs for the fill plan: what Renee typed for each field of the form. */
+    function jobInputs() {
+        return Object.fromEntries(jobFields.value.map((f) => [f.id, jobValues.value[f.id]?.text ?? '']));
+    }
+
+    /** Back to screen 3 with the cursor in a field ("Change" next to a value, or a click on it in the document). */
+    function editField(id) {
+        focusField.value = id;
+        goTo(STEPS.findIndex((s) => s.id === 'job'));
+    }
+
+    /** Runs the seven "ready to send" checks on the filled contract file (screen 5). */
+    async function checkReadiness() {
+        if (!contractFile.value) return;
+        readiness.value = null;
+        readinessError.value = null;
+        const form = new FormData();
+        form.append('file', contractFile.value, 'contract.docx');
+        form.append('job', JSON.stringify({
+            values: jobInputs(),
+            sources: Object.fromEntries(Object.entries(jobValues.value).map(([id, v]) => [id, v.source])),
+            wording: wordingChoices.value,
+            confirmations: confirmations.value,
+        }));
+        try {
+            readiness.value = await post(`/templates/${template.value.id}/ready`, form);
+        } catch (e) {
+            readinessError.value = e.message;
+        }
+    }
+
+    /** Renee confirms this contract's value for a deviation; a later change to the value needs a new confirmation. */
+    function confirmDeviation(id) {
+        confirmations.value = { ...confirmations.value, [id]: jobValues.value[id]?.text ?? '' };
+        checkReadiness();
+    }
+
+    /** Screen 6: the template keeps the wording chosen, the flags and the decisions, for the next contract. */
+    async function saveStandard() {
+        const saved = await run('Saving your standard…', () =>
+            post(`/templates/${template.value.id}/standard`, { wording: wordingChoices.value, flags: counselFlags.value, decisions: confirmations.value }),
+        );
+        if (saved) {
+            template.value = saved;
+            standardSaved.value = true;
+        }
+    }
+
+    /** The flagged clauses have been reviewed: the template stops listing them. */
+    async function markReviewed() {
+        const saved = await run('Saving…', () => post(`/templates/${template.value.id}/standard`, { flags: [] }));
+        if (saved) {
+            template.value = saved;
+            counselFlags.value = [];
+        }
+    }
+
+    async function loadReviewers() {
+        const answer = await run(null, () => getJson('/reviewers'));
+        if (answer) reviewers.value = answer.emails;
+    }
+
+    /** Registers an email once; returns the problem in plain words, or null. */
+    async function addReviewer(email) {
+        try {
+            reviewers.value = (await post('/reviewers', { email })).emails;
+            return null;
+        } catch (e) {
+            return e instanceof ApiError ? (e.errors?.email?.[0] ?? e.message) : e.message;
+        }
+    }
+
+    async function removeReviewer(email) {
+        const answer = await run(null, () => request('DELETE', '/reviewers', { email }));
+        if (answer) reviewers.value = answer.emails;
+    }
+
+    async function sendForRevision(emails) {
+        const answer = await run('Sending…', () =>
+            post(`/ready/${readiness.value.token}/send`, { emails, flags: counselFlags.value, wording: wordingChoices.value }),
+        );
+        if (answer) sent.value = answer;
+    }
+
+    /** Screen 1: back to the saved wording choices (to reword, add or remove a clause), on screen 2. */
+    function changeWording() {
+        wordingReopened.value = true;
+        next();
+    }
+
+    /** Another contract from the same template: back to This job with an empty form. */
+    function startAnother() {
+        index.value = STEPS.findIndex((s) => s.id === 'job');
+        useTemplate(template.value);
+    }
+
     function chooseAnotherTemplate() {
         useTemplate(null);
         error.value = null;
@@ -263,10 +393,12 @@ export const useWizard = defineStore('wizard', () => {
         index, reached, step, template, wordingChoices, counselFlags,
         savedTemplates, draft, creating, uploads, oddFilesKept, busy, error,
         jobForm, jobFields, notes, notesRead, notesMessage, jobValues, jobChecks, touched,
+        contractFile, fillProblems, focusField, confirmations, readiness, readinessError, reviewers, standardSaved, sent,
         skipped, problems, isFirst, isLast, canGoNext,
         next, back, goTo, useTemplate,
         loadTemplates, pickTemplate, createTemplate, removeFile, renameTemplate, chooseAnotherTemplate, showCreate,
         chooseWording, useSuggestions, toggleCounsel,
-        loadJobForm, readNotes, setValue, confirmValue, touch, checkValues,
+        loadJobForm, readNotes, setValue, confirmValue, touch, checkValues, jobInputs, editField,
+        checkReadiness, confirmDeviation, changeWording, saveStandard, markReviewed, loadReviewers, addReviewer, removeReviewer, sendForRevision, startAnother,
     };
 });
