@@ -306,6 +306,13 @@ export const useWizard = defineStore('wizard', () => {
         const values = Object.fromEntries(jobFields.value.map((f) => [f.id, jobValues.value[f.id]?.text ?? '']));
         try {
             jobChecks.value = (await post(`/templates/${template.value.id}/check`, { values })).fields;
+            // Today is only a starting point for the effective date: when the work starts earlier, Renee gives the date herself.
+            const late = jobFields.value.find((f) => jobValues.value[f.id]?.source === 'today' && jobChecks.value[f.id]?.ok === false);
+            if (late) {
+                jobValues.value = { ...jobValues.value, [late.id]: { text: '', source: 'typed' } };
+                jobChecks.value = { ...jobChecks.value, [late.id]: { ok: false, problem: 'Missing.' } };
+                touch(late.id);
+            }
         } catch {
             // The next change checks again; Next stays blocked meanwhile.
         }

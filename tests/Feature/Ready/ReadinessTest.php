@@ -153,6 +153,24 @@ it('checks that the work starts before it is completed', function () {
         ->and(collect($answer['checks'])->where('ok', false)->pluck('id')->all())->toBe(['dates']);
 });
 
+it('refuses a contract that takes effect after the work starts or after it is completed', function (string $effective, ?string $problem) {
+    $inputs = BaysideJob::inputs($this->template, ['contract_effective_date' => $effective]);
+    $id = $this->template->fields->forCode('contract_effective_date')->id();
+
+    $answer = checkReady($this, $this->template, BaysideJob::file($this->template, $inputs), $inputs, ['confirmations' => [$this->retainage => '10']]);
+    $form = $this->postJson("/templates/{$this->template->id}/check", ['values' => $inputs])->assertOk()->json("fields.{$id}");
+
+    expect($answer['ready'])->toBe($problem === null)
+        ->and($answer['by_id']['dates']['problems'])->toBe($problem === null ? [] : [$problem])
+        ->and($form['ok'])->toBe($problem === null)
+        ->and($form['problem'] ?? null)->toBe($problem);
+})->with([
+    'after completion' => ['December 10, 2026', 'The contract takes effect on December 10, 2026, after the work is completed on November 20, 2026. Write a date no later than the start of the work.'],
+    'after the start' => ['August 3, 2026', 'The contract takes effect on August 3, 2026, after the work starts on July 13, 2026. Write a date no later than the start of the work.'],
+    'the day the work starts' => ['July 13, 2026', null],
+    'before the start' => ['June 22, 2026', null],
+]);
+
 it('does not count a suggestion Renee has not checked', function () {
     $number = $this->template->fields->forCode('scope_contract_number')->id();
 

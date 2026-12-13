@@ -142,7 +142,9 @@ Expect every value from the notes, nothing taken from the samples, and no subcon
 type one, for example NB-2026-058-SC-001.
 
 In all three the retainage stays empty: the samples' values are shown (5% in the most recent, 10% in the
-others) and Renee decides. The effective date starts as today.
+others) and Renee decides. The effective date starts as today; when the work starts earlier than that, it is left
+empty for Renee to fill in, because a contract cannot take effect after the work starts. For the brief's job, type a
+date up to July 13, 2026, for example June 22, 2026.
 
 ## Sending for revision
 
