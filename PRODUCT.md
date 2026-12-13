@@ -8,7 +8,8 @@ Success loses customers who send nothing in week one, and onboarding takes a cal
 
 So the contract comes first and the template is a byproduct, saved on the way, with no appointment with Customer
 Success. One screen at a time, in plain words, so there is almost nothing to learn. Behind it, the back end is built for
-a careful company: legal text locked, every value checked by code, no download until seven checks pass.
+a careful company: legal text locked, every value checked by code, no download until seven checks pass and Renee has
+confirmed what differs from her previous contracts.
 
 ## How to use it, screen by screen
 
@@ -22,7 +23,9 @@ flowchart LR
     C --> D["4 · Check the document"]
     D --> E["5 · Ready to send"]
     E -- a check fails --> C
-    E -- 7 checks pass --> F["6 · Done"]
+    E -- 7 checks pass --> F["6 · Done: compare, confirm, download"]
+    F -- change a value --> C
+    F -- add to the template --> A
     classDef ai fill:#eef4ff,stroke:#5b7fd6
     class A,C ai
 ```
@@ -33,13 +36,19 @@ flowchart LR
    this clause" adds or removes a clause; "Flag for revision" asks the legal team; "Change the wording" reopens it.
 3. **This job.** Paste the job notes and click "Fill the form from my notes", or type. A known project brings its
    details and the next subcontract number is suggested. Retainage stays empty: Renee sees what each file says (5% in
-   the latest, 10% in the others) and decides.
+   the latest, 10% in the others) and decides. An effective date after the work starts or ends stops her here.
 4. **Check the document.** The filled contract in its Word layout, values highlighted; clicking one jumps to its field.
 5. **Ready to send.** Renee confirms each deviation, such as the retainage. Seven checks run (fields, amount in words,
    dates, legal text unchanged, deviations, no old values in header, footer or properties, file opens in Word); each
    problem is explained in plain words.
-6. **Done.** Download the .docx; the wording choices are saved as Northgate's standard. "Send for revision" emails the
-   contract and the flagged clauses to the reviewers Renee ticks (registered once, kept for next time).
+6. **Done.** The contract next to the previous ones: legal text unchanged, retainage first, then every value, each marked
+   same or different from the most recent contract. Renee confirms or changes; only then can she download it. "Add this
+   contract to the template" keeps the most recent contract current, with no new template to create, and can be undone.
+   "Send for revision" emails the contract and the flagged clauses to the reviewers she ticks.
+
+**The Bayside contract** in `output/` needed four things the brief does not give. Retainage is 5%, as in the most recent
+contract (Palmetto); the effective date, June 22, 2026, is our assumption (three weeks before the start, as in
+Palmetto); the number, SC-006, is the next one for the project; the project's number, address and owner come from Palmetto.
 
 ## Where AI works, and where it does not
 
@@ -48,8 +57,8 @@ flowchart LR
 | Find what changes between the files | Code |
 | Name fields from the catalog; find values that never change; recognise the scope text | AI suggests; code checks the value is in every file and fits the type |
 | Read the pasted job notes into the form | AI pre-fills; Renee edits and confirms every value |
-| Amount in words, date formats, writing values, legal-text check | Code only |
-| Retainage, subcontract number, wording, clauses | Renee; the legal team reviews |
+| Amount in words, date formats and order, writing values, legal-text check, comparison with previous contracts | Code only |
+| Retainage, subcontract number, wording, clauses, final confirmation, adding to the template | Renee; the legal team reviews |
 
 The AI only suggests data (the blue screens above), and a person confirms it; it never writes contract text. Without a key, rules replace it.
 
@@ -70,6 +79,9 @@ The AI only suggests data (the blue screens above), and a person confirms it; it
   We chose it anyway: the same answer every time, so anyone can see why a rule was picked; offline, with no database or
   cost; and safe when it misses, because code drops any suggestion it cannot confirm. Embeddings come next for long contracts.
 - **A wrong label that fits the type** passes code (screen 4 and Renee are the guard); testing used mainly the samples.
+
+- **A contract added to the template before it is signed** can become the reference for the next one. Adding is Renee's
+  choice, never automatic, and one click takes it out.
 
 ## How we would know it works
 

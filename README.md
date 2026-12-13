@@ -2,7 +2,7 @@
 
 Takes Northgate's past subcontracts (Word files) and turns them into a new subcontract, ready to send, in about ten
 minutes, saving a reusable template along the way. The legal text is never touched: only the values change, and a
-contract can be downloaded only after seven checks pass. What it does and why: [PRODUCT.md](PRODUCT.md).
+contract can be downloaded only after seven checks pass and Renee confirms how it compares with her previous ones. What it does and why: [PRODUCT.md](PRODUCT.md).
 
 Laravel 13 (PHP) does the analysis and the checks; Vue 3 runs the six-screen flow; SuperDoc renders, fills and exports
 the Word file in the browser.
@@ -69,11 +69,11 @@ For development, `composer dev` runs the Laravel server with the Vite dev server
 | `app/Services/Docx/Fields/FieldDetector.php` | Finds the values that change between the aligned contracts, locates each one down to the runs, and groups repeated values into fields |
 | `app/Services/Mapping/FieldMapper.php` | Maps each field to a catalog code, finds the values that never change and the scope description: AI suggests, code verifies |
 | `app/Services/Formats/` | Stores values by meaning (dates, cents, percentages), writes every spelling of them (capitals, MM/DD/YYYY, amount in words), reads each one back, and flags contradictions in the uploaded files. Code only, no AI |
-| `app/Services/Templates/` | One named template per kind of contract: analyses the uploaded files (`ContractAnalyzer`), warns about a file that does not look like the others (`OddFileCheck`), and saves the template as JSON with copies of the files (`TemplateCreator`, `TemplateRepository`) |
+| `app/Services/Templates/` | One named template per kind of contract, kept current by adding confirmed contracts to it (`TemplateSamples`): analyses the uploaded files (`ContractAnalyzer`), warns about a file that does not look like the others (`OddFileCheck`), and saves the template as JSON with copies of the files (`TemplateCreator`, `TemplateRepository`) |
 | `app/Services/Deviations/` | Business terms the contracts disagree on (retainage): marked "needs a decision", most recent contract suggested, never copied without a decision |
 | `app/Services/Wording/` | Clauses worded differently, added or removed between the contracts, each wording verbatim with its source; the most recent contract's wording is suggested |
-| `app/Services/Job/` | Screens 3 and 4: the job form, reading the notes (`JobExtractor`, AI), the project and next subcontract number from earlier contracts, checking each value, and the edits SuperDoc makes in the browser (`FillPlanBuilder`) |
-| `app/Services/Ready/` | Screen 5: the seven "ready to send" checks run on the file the browser produced (`ReadinessReport`), including the legal-text integrity check, header and footer checks, and the file-details cleanup |
+| `app/Services/Job/` | Screens 3 and 4: the job form, reading the notes (`JobExtractor`, AI), the project and next subcontract number from earlier contracts, checking each value and the order of the dates (`DateOrder`), and the edits SuperDoc makes in the browser (`FillPlanBuilder`) |
+| `app/Services/Ready/` | Screens 5 and 6: the comparison with the previous contracts (`ContractComparison`, on `ChangeReport`) and the seven "ready to send" checks run on the file the browser produced (`ReadinessReport`), including the legal-text integrity check, header and footer checks, and the file-details cleanup |
 | `app/Services/Revision/` | Screen 6: the reviewers' emails (`storage/app/private/reviewers.txt`, one per line) and sending the contract for revision |
 | `resources/analysis/` | `catalog.json` (merge fields the platform knows) and `conditions.md` (the analysis conditions the mapper reads) |
 | `app/Services/Contracts/SampleContracts.php` | The sample contracts in `resources/contracts/` |
@@ -88,13 +88,16 @@ All JSON except the downloads. No login: the app runs on one machine for one com
 | `GET /templates`, `POST /templates` | List templates; create one from uploaded files or the samples | 1 |
 | `GET`, `PATCH`, `DELETE /templates/{id}` | Show, rename or delete a template | 1 |
 | `GET /templates/{id}/files/{document}` | Download one of the files a template was made from | 1 |
+| `DELETE /templates/{id}/files/{document}` | Take out a contract that was added to the template | 1, 6 |
 | `POST /templates/{id}/standard` | Save the wording choices, revision flags and decisions as the standard; also "Mark as reviewed" | 6 |
 | `GET /templates/{id}/form` | The job form, with values reused from earlier contracts | 3 |
 | `POST /templates/{id}/extract` | Read pasted job notes into form values (AI) | 3 |
 | `POST /templates/{id}/check` | Check the job values | 3 |
 | `POST /templates/{id}/fill` | The fill plan SuperDoc applies in the browser | 4 |
-| `POST /templates/{id}/ready` | Run the seven checks on the exported file; returns a token when ready | 5 |
-| `GET /ready/{token}/download` | Download the checked contract (refused unless it is ready) | 6 |
+| `POST /templates/{id}/ready` | Run the seven checks on the exported file; returns a token and the comparison with the previous contracts | 5 |
+| `POST /ready/{token}/confirm` | Renee confirms the comparison; download, sending and adding open | 6 |
+| `POST /ready/{token}/add-to-template` | Add the confirmed contract to the template's contracts | 6 |
+| `GET /ready/{token}/download` | Download the checked contract (refused unless it is ready and confirmed) | 6 |
 | `POST /ready/{token}/send` | Email the contract to the selected reviewers | 6 |
 | `GET`, `POST`, `DELETE /reviewers` | List, add or remove a reviewer's email | 6 |
 | `GET /contracts`, `/contracts/{file}`, `/contracts/{file}/structure` | The sample files, and one sample's paragraphs and runs | — |
