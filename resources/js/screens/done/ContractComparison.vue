@@ -51,7 +51,7 @@ function changeWording() {
                             {{ c.title }}: {{ c.removed ? 'left out' : c.latest ? 'the most recent wording' : 'an earlier wording' }}
                         </li>
                     </ul>
-                    <button type="button" class="mt-1 font-medium text-teal-800 hover:underline" @click="changeWording()">Change the wording</button>
+                    <button v-if="!wizard.addedToTemplate" type="button" class="mt-1 font-medium text-teal-800 hover:underline" @click="changeWording()">Change the wording</button>
                 </template>
             </div>
         </div>
@@ -65,7 +65,7 @@ function changeWording() {
                         <span class="rounded-full px-2 py-0.5 text-xs font-medium ring-1" :class="tags[t.status].tone">{{ tags[t.status].text }}</span>
                     </p>
                 </div>
-                <button type="button" class="text-sm font-medium text-teal-800 hover:underline" :aria-label="`Change ${t.label}`" @click="wizard.editField(t.field)">Change</button>
+                <button v-if="!wizard.addedToTemplate" type="button" class="text-sm font-medium text-teal-800 hover:underline" :aria-label="`Change ${t.label}`" @click="wizard.editField(t.field)">Change</button>
             </div>
             <ul class="mt-2 text-sm text-neutral-700">
                 <li v-for="p in t.previous" :key="p.name" class="flex flex-wrap gap-x-2">
@@ -94,14 +94,14 @@ function changeWording() {
                         <td class="py-2 pr-4 font-medium text-neutral-900">{{ v.value }}</td>
                         <td class="py-2 pr-4 text-neutral-600">{{ v.previous.find((p) => p.latest)?.value ?? '—' }}</td>
                         <td class="py-2 pr-4"><span class="rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ring-1" :class="tags[v.status].tone">{{ tags[v.status].text }}</span></td>
-                        <td class="py-2 text-right"><button type="button" class="font-medium text-teal-800 hover:underline" :aria-label="`Change ${v.label}`" @click="wizard.editField(v.field)">Change</button></td>
+                        <td class="py-2 text-right"><button v-if="!wizard.addedToTemplate" type="button" class="font-medium text-teal-800 hover:underline" :aria-label="`Change ${v.label}`" @click="wizard.editField(v.field)">Change</button></td>
                     </tr>
                 </tbody>
             </table>
         </div>
 
         <footer class="border-t border-neutral-200 px-5 py-4" aria-live="polite">
-            <p v-if="wizard.contractConfirmed" class="flex items-center gap-2 text-sm font-medium text-teal-800"><span aria-hidden="true">✓</span> You confirmed this contract. Changing a value asks you to confirm it again.</p>
+            <p v-if="wizard.contractConfirmed" class="flex items-center gap-2 text-sm font-medium text-teal-800"><span aria-hidden="true">✓</span> You confirmed this contract.<template v-if="!wizard.addedToTemplate"> Changing a value asks you to confirm it again.</template></p>
             <div v-else class="flex flex-wrap items-center gap-4">
                 <button
                     type="button"

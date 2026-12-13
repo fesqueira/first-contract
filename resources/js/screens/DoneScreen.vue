@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import ScreenHeading from '@/components/ScreenHeading.vue';
 import ContractComparison from '@/screens/done/ContractComparison.vue';
-import { clauseTitle, plural } from '@/format';
+import { clauseTitle, formatDate, plural } from '@/format';
 import { useWizard } from '@/stores/wizard';
 
 const wizard = useWizard();
@@ -23,8 +23,10 @@ onMounted(async () => {
 
 const flagged = computed(() => (t.value?.wording ?? []).filter((d) => wizard.counselFlags.includes(d.row)));
 const decided = computed(() =>
-    (t.value?.deviations ?? []).map((d) => ({ label: d.label, value: wizard.jobChecks[d.field]?.written?.[0] ?? wizard.confirmations[d.field] })),
+    // From the comparison Renee confirmed: the template's own fields may change once this contract is added to it.
+    (r.value?.comparison?.terms ?? []).filter((term) => new Set(term.previous.map((p) => p.value)).size > 1),
 );
+const reference = computed(() => t.value?.documents[t.value.base]);
 const sentAt = computed(() => (wizard.sent ? new Date(wizard.sent.sent_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : null));
 
 async function register() {
@@ -88,6 +90,28 @@ async function remove(email) {
                 </ul>
             </section>
         </div>
+
+        <section v-if="wizard.contractConfirmed" aria-labelledby="template-heading" class="mt-6 rounded-lg border border-neutral-200 bg-white p-5" aria-live="polite">
+            <template v-if="!wizard.addedToTemplate">
+                <h2 id="template-heading" class="font-semibold text-neutral-900">Keep your template up to date</h2>
+                <p class="mt-1 max-w-3xl text-sm text-neutral-700">
+                    Add this contract to the {{ plural(t?.documents.length ?? 0, 'contract') }} of “{{ t?.name }}”. The next contract is then compared with it too, and its subcontract number counts as used. The contract with the latest effective date is always your most recent one.
+                </p>
+                <button type="button" class="mt-4 rounded-md border border-teal-700 px-4 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-50" :disabled="!!wizard.busy || !wizard.standardSaved" @click="wizard.addToTemplate()">
+                    {{ wizard.busy === 'Adding to the template…' ? 'Adding…' : 'Add this contract to the template' }}
+                </button>
+            </template>
+            <template v-else>
+                <h2 id="template-heading" class="font-semibold text-neutral-900"><span class="text-teal-700" aria-hidden="true">✓</span> Added to your template</h2>
+                <p class="mt-1 text-sm text-neutral-700">
+                    “{{ t?.name }}” is now made from {{ plural(t?.documents.length ?? 0, 'contract') }}. Your most recent contract is {{ reference?.name }}<template v-if="reference?.date">, {{ formatDate(reference.date) }}</template>.
+                </p>
+                <p class="mt-2 text-sm text-neutral-600">
+                    Need to change this contract, or the deal fell through?
+                    <button type="button" class="font-medium text-teal-800 underline disabled:opacity-50" :disabled="!!wizard.busy" @click="wizard.undoAddToTemplate()">Take it out of the template</button>.
+                </p>
+            </template>
+        </section>
 
         <section v-if="wizard.contractConfirmed" aria-labelledby="revision-heading" class="mt-6 rounded-lg border border-neutral-200 bg-white p-5">
             <h2 id="revision-heading" class="font-semibold text-neutral-900">Send for revision</h2>

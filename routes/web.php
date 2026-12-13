@@ -4,6 +4,7 @@ use App\Http\Controllers\Revision\AddReviewer;
 use App\Http\Controllers\Revision\ListReviewers;
 use App\Http\Controllers\Revision\RemoveReviewer;
 use App\Http\Controllers\Revision\SendForRevision;
+use App\Http\Controllers\Templates\AddToTemplate;
 use App\Http\Controllers\Templates\CheckJobValues;
 use App\Http\Controllers\Templates\CheckReadiness;
 use App\Http\Controllers\Templates\ConfirmContract;
@@ -14,6 +15,7 @@ use App\Http\Controllers\Templates\DownloadTemplateSource;
 use App\Http\Controllers\Templates\ExtractJob;
 use App\Http\Controllers\Templates\ListTemplates;
 use App\Http\Controllers\Templates\PlanFill;
+use App\Http\Controllers\Templates\RemoveFromTemplate;
 use App\Http\Controllers\Templates\RenameTemplate;
 use App\Http\Controllers\Templates\SaveStandard;
 use App\Http\Controllers\Templates\ShowJobForm;
@@ -63,6 +65,7 @@ Route::get('/templates/{id}', ShowTemplate::class)->where('id', '[a-z0-9]{26}');
 Route::patch('/templates/{id}', RenameTemplate::class)->where('id', '[a-z0-9]{26}');
 Route::delete('/templates/{id}', DeleteTemplate::class)->where('id', '[a-z0-9]{26}');
 Route::get('/templates/{id}/files/{document}', DownloadTemplateSource::class)->where(['id' => '[a-z0-9]{26}', 'document' => '[0-9]+']);
+Route::delete('/templates/{id}/files/{document}', RemoveFromTemplate::class)->where(['id' => '[a-z0-9]{26}', 'document' => '[0-9]+']);
 
 // This job (screen 3): the form, the notes read into it, and how each value will be written.
 Route::get('/templates/{id}/form', ShowJobForm::class)->where('id', '[a-z0-9]{26}');
@@ -77,6 +80,7 @@ Route::post('/templates/{id}/ready', CheckReadiness::class)->where('id', '[a-z0-
 Route::post('/ready/{token}/confirm', ConfirmContract::class)->where('token', '[a-z0-9]{26}');
 Route::get('/ready/{token}/download', DownloadContract::class)->where('token', '[a-z0-9]{26}');
 Route::post('/ready/{token}/send', SendForRevision::class)->where('token', '[a-z0-9]{26}');
+Route::post('/ready/{token}/add-to-template', AddToTemplate::class)->where('token', '[a-z0-9]{26}');
 Route::post('/templates/{id}/standard', SaveStandard::class)->where('id', '[a-z0-9]{26}');
 Route::get('/reviewers', ListReviewers::class);
 Route::post('/reviewers', AddReviewer::class);

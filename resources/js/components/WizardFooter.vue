@@ -16,7 +16,7 @@ const wizard = useWizard();
                 Choose another template
             </button>
             <button
-                v-else-if="!wizard.isFirst"
+                v-else-if="!wizard.isFirst && !wizard.addedToTemplate"
                 type="button"
                 class="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
                 @click="wizard.back()"

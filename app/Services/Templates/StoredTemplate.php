@@ -15,7 +15,7 @@ use App\Services\Wording\WordingDifference;
 final readonly class StoredTemplate
 {
     /**
-     * @param  list<array{name: string, file: string, date: ?string}>  $documents
+     * @param  list<array{name: string, file: string, date: ?string, added_at?: string, token?: string}>  $documents
      * @param  list<string>  $notes  how the fields were mapped
      * @param  list<OddFile>  $oddFiles
      * @param  list<Divergence>  $divergences

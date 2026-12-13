@@ -62,12 +62,17 @@ final class TemplateRepository
     }
 
     /** Copies an uploaded file into the template folder; returns its path relative to that folder. */
-    public function storeSource(string $id, int $index, string $path, string $name): string
+    public function storeSource(string $id, int|string $index, string $path, string $name): string
     {
         $file = 'sources/'.$index.'-'.preg_replace('/[^A-Za-z0-9._-]+/', '-', basename($name));
         $this->disk->put('templates/'.$id.'/'.$file, file_get_contents($path));
 
         return $file;
+    }
+
+    public function deleteSource(string $id, string $file): void
+    {
+        $this->disk->delete('templates/'.$id.'/'.$file);
     }
 
     public function sourcePath(string $id, string $file): string

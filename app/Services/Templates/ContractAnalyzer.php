@@ -10,6 +10,8 @@ use App\Services\Formats\ContractRecency;
 use App\Services\Formats\DivergenceChecker;
 use App\Services\Formats\FieldFormatter;
 use App\Services\Mapping\FieldMapper;
+use App\Services\Mapping\KnownFields;
+use App\Services\Mapping\KnownMapper;
 use App\Services\Wording\WordingDetector;
 
 /**
@@ -21,6 +23,7 @@ final class ContractAnalyzer
 {
     public function __construct(
         private readonly FieldMapper $mapper,
+        private readonly KnownMapper $knownMapper,
         private readonly DeviationDetector $deviations,
         private readonly OddFileCheck $oddFiles = new OddFileCheck,
         private readonly ParagraphAligner $aligner = new ParagraphAligner,
@@ -33,17 +36,21 @@ final class ContractAnalyzer
 
     /**
      * @param  list<DocxDocument>  $documents
+     * @param  KnownFields|null  $known  the fields of a template analysed again: they keep their names, without AI
      *
      * @throws \InvalidArgumentException with fewer than two files
      */
-    public function analyse(array $documents, bool $useAi = true): TemplateAnalysis
+    public function analyse(array $documents, bool $useAi = true, ?KnownFields $known = null): TemplateAnalysis
     {
         if (count($documents) < 2) {
             throw new \InvalidArgumentException('A template needs at least two of your contracts, so the product can see what changes between them.');
         }
 
         $alignment = $this->aligner->align($documents);
-        $mapping = $this->mapper->map($alignment, $this->detector->detect($alignment, $documents), $documents, $useAi);
+        $detected = $this->detector->detect($alignment, $documents);
+        $mapping = $known === null
+            ? $this->mapper->map($alignment, $detected, $documents, $useAi)
+            : $this->knownMapper->map($alignment, $detected, $documents, $known);
         $set = $this->formatter->format($mapping);
 
         return new TemplateAnalysis(

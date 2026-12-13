@@ -39,6 +39,11 @@ export const useWizard = defineStore('wizard', () => {
     const sent = ref(null);
     /** Screen 6: Renee confirmed the comparison with the earlier contracts; download and sending open. */
     const contractConfirmed = ref(false);
+    /**
+     * Screen 6: this contract is now one of the template's contracts. Until Renee undoes it or starts another
+     * contract, this one is finished: its values cannot change behind the template's back.
+     */
+    const addedToTemplate = ref(false);
 
     /** Screen 1: the saved templates, the files and name of the template being created, and what is going on. */
     const savedTemplates = ref(null);
@@ -131,12 +136,12 @@ export const useWizard = defineStore('wizard', () => {
     }
 
     function back() {
-        if (!isFirst.value) index.value = neighbour(-1);
+        if (!isFirst.value && !addedToTemplate.value) index.value = neighbour(-1);
     }
 
     /** Jump to a screen already seen. */
     function goTo(i) {
-        if (i <= reached.value && !skipped.value[STEPS[i].id]) index.value = i;
+        if (!addedToTemplate.value && i <= reached.value && !skipped.value[STEPS[i].id]) index.value = i;
     }
 
     /** The same, by screen name. */
@@ -167,6 +172,7 @@ export const useWizard = defineStore('wizard', () => {
         standardSaved.value = false;
         sent.value = null;
         contractConfirmed.value = false;
+        addedToTemplate.value = false;
         reached.value = index.value;
     }
 
@@ -364,6 +370,35 @@ export const useWizard = defineStore('wizard', () => {
         }
     }
 
+    /** The template changed on the server: its rows may have moved, so the choices and flags are the saved ones. */
+    function takeTemplate(saved) {
+        template.value = saved;
+        wordingChoices.value = { ...saved.wording_choices };
+        counselFlags.value = [...saved.counsel_flags];
+    }
+
+    /** Screen 6: the confirmed contract joins the template's contracts; with the latest date, it becomes the reference. */
+    async function addToTemplate() {
+        const saved = await run('Adding to the template…', () => post(`/ready/${readiness.value.token}/add-to-template`, {}));
+        if (!saved) return;
+        takeTemplate(saved);
+        addedToTemplate.value = true;
+    }
+
+    async function undoAddToTemplate() {
+        const document = template.value.documents.findIndex((d) => d.token === readiness.value.token);
+        const saved = await run('Removing from the template…', () => request('DELETE', `/templates/${template.value.id}/files/${document}`));
+        if (!saved) return;
+        takeTemplate(saved);
+        addedToTemplate.value = false;
+    }
+
+    /** Screen 1: takes out a contract added earlier, for example when the deal fell through. */
+    async function removeAddedContract(document) {
+        const saved = await run('Removing the contract…', () => request('DELETE', `/templates/${template.value.id}/files/${document}`));
+        if (saved) useTemplate(saved);
+    }
+
     /** The flagged clauses have been reviewed: the template stops listing them. */
     async function markReviewed() {
         const saved = await run('Saving…', () => post(`/templates/${template.value.id}/standard`, { flags: [] }));
@@ -426,12 +461,12 @@ export const useWizard = defineStore('wizard', () => {
         index, reached, step, template, wordingChoices, counselFlags,
         savedTemplates, draft, creating, uploads, oddFilesKept, busy, error,
         jobForm, jobFields, notes, notesRead, notesMessage, jobValues, jobChecks, touched,
-        contractFile, fillProblems, focusField, confirmations, readiness, readinessError, reviewers, standardSaved, sent, contractConfirmed,
+        contractFile, fillProblems, focusField, confirmations, readiness, readinessError, reviewers, standardSaved, sent, contractConfirmed, addedToTemplate,
         skipped, problems, isFirst, isLast, canGoNext,
         next, back, goTo, goToStep, useTemplate,
         loadTemplates, pickTemplate, createTemplate, removeFile, renameTemplate, chooseAnotherTemplate, showCreate,
         chooseWording, useSuggestions, toggleCounsel,
         loadJobForm, readNotes, setValue, confirmValue, touch, checkValues, jobInputs, editField,
-        checkReadiness, confirmDeviation, confirmContract, changeWording, saveStandard, markReviewed, loadReviewers, addReviewer, removeReviewer, sendForRevision, startAnother,
+        checkReadiness, confirmDeviation, confirmContract, changeWording, saveStandard, addToTemplate, undoAddToTemplate, removeAddedContract, markReviewed, loadReviewers, addReviewer, removeReviewer, sendForRevision, startAnother,
     };
 });

@@ -69,10 +69,11 @@ const waiting = computed(() => t.value.wording.filter((d) => (t.value.counsel_fl
             <h2 id="made-from" class="border-b border-neutral-200 px-5 py-3 font-medium">Made from {{ plural(t.documents.length, 'contract') }}</h2>
             <ul class="divide-y divide-neutral-200">
                 <li v-for="(doc, i) in t.documents" :key="doc.file" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 text-sm">
-                    <span class="font-medium">{{ doc.name }}</span>
+                    <span class="font-medium">{{ doc.name }}<span v-if="doc.added_at" class="ml-2 font-normal text-neutral-500">Made here and added {{ formatDate(doc.added_at) }}</span></span>
                     <span class="flex items-center gap-3 text-neutral-600">
                         <span v-if="doc.date">{{ formatDate(doc.date) }}</span>
                         <span v-if="i === t.base" class="rounded-full bg-teal-100 px-2 py-0.5 text-xs font-medium text-teal-900">Most recent · the reference</span>
+                        <button v-if="doc.added_at" type="button" class="font-medium text-teal-800 hover:underline disabled:opacity-50" :disabled="!!wizard.busy" :aria-label="`Remove ${doc.name} from the template`" @click="wizard.removeAddedContract(i)">Remove</button>
                     </span>
                 </li>
             </ul>
@@ -95,7 +96,7 @@ const waiting = computed(() => t.value.wording.filter((d) => (t.value.counsel_fl
                 <button v-if="wordingSaved" type="button" class="mt-2 text-sm font-medium text-teal-800 underline" @click="wizard.changeWording()">
                     Change the wording
                 </button>
-                <p v-else class="mt-1 text-sm text-neutral-600">
+                <p v-else-if="t.wording.length" class="mt-1 text-sm text-neutral-600">
                     {{ plural(t.wording.length, 'clause is', 'clauses are') }} worded differently. You choose the wording on the next screen.
                 </p>
                 <div v-if="waiting.length" class="mt-3 rounded-md bg-amber-50 p-3 text-sm text-amber-950">

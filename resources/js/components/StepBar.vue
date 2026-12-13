@@ -17,7 +17,7 @@ function state(i) {
                 <button
                     type="button"
                     class="flex items-center gap-2 rounded-md px-1 py-1 text-left text-sm disabled:cursor-default"
-                    :disabled="state(i) === 'ahead' || state(i) === 'skipped' || state(i) === 'current'"
+                    :disabled="state(i) === 'ahead' || state(i) === 'skipped' || state(i) === 'current' || wizard.addedToTemplate"
                     :aria-current="state(i) === 'current' ? 'step' : undefined"
                     @click="wizard.goTo(i)"
                 >
