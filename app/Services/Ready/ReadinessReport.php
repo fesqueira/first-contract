@@ -57,7 +57,7 @@ final class ReadinessReport
             return [
                 $this->fields->check($template, $job, $checked['fields'], []),
                 new CheckResult('amount', 'The amount in words matches the amount in figures', [], [$why]),
-                $this->dates->check($template, $checked['values']),
+                $this->dates->check($template, $checked['values'], $job->values),
                 new CheckResult('integrity', 'The legal text is exactly the approved text', [], [$why]),
                 $this->deviations->check($template, $job, $checked['values'], $fills),
                 new CheckResult('header_footer', 'Header, footer and file details carry no old values', [], [$why]),
@@ -89,7 +89,7 @@ final class ReadinessReport
         return [
             $this->fields->check($template, $job, $checked['fields'], $inBody),
             $this->amount->check($contract->document, $amountField ? ($checked['values'][$amountField->id()] ?? null) : null, $template->fields->forCode('scope_amount_in_words') !== null),
-            $this->dates->check($template, $checked['values']),
+            $this->dates->check($template, $checked['values'], $job->values),
             $this->integrity->check($expected, $contract),
             $this->deviations->check($template, $job, $checked['values'], $fills),
             $this->headerFooter->check($template, $fills, $contract, $reference, $outside),

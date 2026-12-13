@@ -4,33 +4,30 @@ namespace App\Services\Ready;
 
 use App\Services\Formats\TypedValue;
 use App\Services\Job\DateOrder;
+use App\Services\Job\DateOrderMessages;
 use App\Services\Templates\StoredTemplate;
 
-/** Item 3: the dates make sense (DateOrder): the contract takes effect, the work starts, the work is completed. */
+/** Item 3: the dates make sense. DateOrder compares them, DateOrderMessages words the result; this only makes the check of it. */
 final class DateOrderCheck
 {
-    public function __construct(private readonly DateOrder $order = new DateOrder) {}
+    public function __construct(
+        private readonly DateOrder $order = new DateOrder,
+        private readonly DateOrderMessages $messages = new DateOrderMessages,
+    ) {}
 
-    /** @param  array<string, TypedValue>  $values  by field id */
-    public function check(StoredTemplate $template, array $values): CheckResult
+    /**
+     * @param  array<string, TypedValue>  $values  by field id
+     * @param  array<string, string|null>  $inputs  what Renee typed, by field id
+     */
+    public function check(StoredTemplate $template, array $values, array $inputs): CheckResult
     {
-        $title = 'The dates make sense';
-        $problems = array_values($this->order->problems($template, $values));
-        if ($problems !== []) {
-            return new CheckResult('dates', $title, [], $problems);
-        }
+        $result = $this->order->compare($template, $values, $inputs);
 
-        $effective = $this->order->date($template, $values, DateOrder::EFFECTIVE);
-        $from = $this->order->date($template, $values, DateOrder::START);
-        $to = $this->order->date($template, $values, DateOrder::COMPLETION);
-        $passed = [];
-        if ($effective && $from) {
-            $passed[] = "The contract takes effect on {$effective->format('F j, Y')}, no later than the start of the work.";
-        }
-        $passed[] = $from && $to
-            ? "The work starts on {$from->format('F j, Y')}, {$from->diff($to)->days} days before completion on {$to->format('F j, Y')}."
-            : 'This contract has no start and completion dates to compare.';
-
-        return new CheckResult('dates', $title, $passed);
+        return new CheckResult(
+            'dates',
+            'The dates make sense',
+            $result->ok() ? $this->messages->passed($result) : [],
+            $this->messages->problems($result),
+        );
     }
 }

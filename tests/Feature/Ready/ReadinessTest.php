@@ -149,7 +149,7 @@ it('checks that the work starts before it is completed', function () {
 
     $answer = checkReady($this, $this->template, BaysideJob::file($this->template, $inputs), $inputs, ['confirmations' => [$this->retainage => '10']]);
 
-    expect($answer['by_id']['dates']['problems'])->toBe(['The work starts on December 1, 2026, which is not before completion on November 20, 2026.'])
+    expect($answer['by_id']['dates']['problems'])->toBe(['The completion date (November 20, 2026) is not after the start date (December 1, 2026). Correct one of the two.'])
         ->and(collect($answer['checks'])->where('ok', false)->pluck('id')->all())->toBe(['dates']);
 });
 
@@ -165,8 +165,8 @@ it('refuses a contract that takes effect after the work starts or after it is co
         ->and($form['ok'])->toBe($problem === null)
         ->and($form['problem'] ?? null)->toBe($problem);
 })->with([
-    'after completion' => ['December 10, 2026', 'The contract takes effect on December 10, 2026, after the work is completed on November 20, 2026. Write a date no later than the start of the work.'],
-    'after the start' => ['August 3, 2026', 'The contract takes effect on August 3, 2026, after the work starts on July 13, 2026. Write a date no later than the start of the work.'],
+    'after completion' => ['December 10, 2026', 'The effective date (December 10, 2026) is after the completion date (November 20, 2026): the contract would begin when the work is already finished. Write July 13, 2026 or an earlier date.'],
+    'after the start' => ['August 3, 2026', 'The effective date (August 3, 2026) is after the start date (July 13, 2026): the work would begin without a contract. Write July 13, 2026 or an earlier date.'],
     'the day the work starts' => ['July 13, 2026', null],
     'before the start' => ['June 22, 2026', null],
 ]);
