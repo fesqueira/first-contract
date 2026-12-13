@@ -1,189 +1,190 @@
 # First Contract
 
-Takes Northgate's past subcontracts (Word files) and turns them into a new subcontract, ready to send, in about ten
-minutes, saving a reusable template along the way. The legal text is never touched: only the values change, and a
-contract can be downloaded only after seven checks pass and Renee confirms how it compares with her previous ones. What it does and why: [PRODUCT.md](PRODUCT.md).
+Northgate's operations manager starts every subcontract from a copy of the last one, edited by hand in Word. This
+prototype takes her past contracts and gives her a new one, ready to send, in about ten minutes. A reusable template is
+saved along the way.
 
-Laravel 13 (PHP) does the analysis and the checks; Vue 3 runs the six-screen flow; SuperDoc renders, fills and exports
-the Word file in the browser.
+- **The legal text is never touched.** Only the values change, and every paragraph is compared with the approved text.
+- **Nothing is copied without being seen.** A value the past contracts disagree on, such as retainage, is always her decision.
+- **No download until it is right.** Seven checks run on the Word file itself, then she confirms how it compares with her
+  previous contracts.
 
-| In this repository | |
-| --- | --- |
-| [PRODUCT.md](PRODUCT.md) | The problem, the flow, AI vs people, what was not built, risks and metrics |
-| [`output/`](output/) | The Bayside Concrete contract the app produced (.docx, plus a PDF to read it quickly) |
-| [`ai-history/`](ai-history/) | Every AI session used to build it, exported unedited |
-| [`docs/`](docs/) | The three sample subcontracts from the brief |
-
-## Try it online
-
-https://firstcontract.simplificatech.pro runs the latest `main`. It asks for a user and a password, sent with the
-submission: the app has no login of its own, and everyone who enters sees the same templates and contracts. Use the
-sample files or made-up data there.
-
-Every push to `main` runs the tests and then publishes the site with GitHub Actions
-([deploy.yml](.github/workflows/deploy.yml)); if a test fails, nothing is published. Pull requests and the other
-branches run the same tests ([ci.yml](.github/workflows/ci.yml)).
-
-## Requirements
-
-- PHP 8.3+ with the `zip`, `dom` and `mbstring` extensions, and Composer
-- Node.js 20.19+ or 22.12+, and npm
+Why it was built this way, what was left out and the risks: [PRODUCT.md](PRODUCT.md).
 
 ## Run it
 
-One command, from a fresh clone:
+You need PHP 8.3+ (with the `zip`, `dom` and `mbstring` extensions), Composer, Node.js 20.19+ or 22.12+, and npm.
 
 ```sh
 composer run demo
 ```
 
-It creates `.env` from `.env.example` (and the app key, once), installs the PHP and JS packages, builds
-the front end and serves the app. Open http://127.0.0.1:8000 and click "Use Northgate's sample files".
-To use another port: `SERVER_PORT=8001 composer run demo`.
+Open http://127.0.0.1:8000. The command creates `.env`, installs the packages, builds the front end and serves the app.
+For another port: `SERVER_PORT=8001 composer run demo`.
 
-There is no database and no login. Templates, checked contracts and the reviewers' emails are saved as files under
-`storage/app/private`. The AI key is optional (see below): without it, every step still works.
+There is no database, no login and no key to set up. Without an AI key every step still works; the job's values are
+typed instead of read from notes ([AI](#ai-optional)).
 
-For development, `composer dev` runs the Laravel server with the Vite dev server and hot reload.
+**Online:** https://firstcontract.simplificatech.pro runs the latest `main`. The user and password come with the
+submission. Everyone who enters shares the same templates and contracts, so please use the sample files or made-up data.
 
-## Where things are
+## Make the Bayside contract
 
-**Front end** (`resources/js`, `@` in imports)
+1. **Your contracts.** Click "Use Northgate's sample files", then Next. Screen 2 is skipped: the three samples use the
+   same wording.
+2. **This job.** Paste the notes below and click "Fill the form from my notes".
 
-| Path | What it is |
-| --- | --- |
-| `App.vue`, `components/` | The page: step bar, screen heading, Back/Next footer |
-| `screens/` | One component per screen: `ContractsScreen`, `WordingScreen`, `JobScreen`, `CheckScreen`, `ReadyScreen`, `DoneScreen` |
-| `stores/wizard.js` | The flow's state (Pinia): current screen, template, job values, checks, reviewers, and every call to the back end |
-| `fill.js` | Fills the contract in SuperDoc from the plan the back end sends: values, added and removed clauses, click-to-field |
-| `api.js`, `format.js`, `diff.js` | HTTP helper, display formats, word-level differences between wordings |
-| `resources/views/app.blade.php` | HTML shell that mounts Vue on `#app` |
+   ```text
+   Bayside Concrete Co. for the Lakewood Elementary School Addition project. Scope: concrete foundations and slab on grade. Contract sum: $638,000. Start: July 13, 2026. Completion: November 20, 2026. Signer: Luis Ferreira, Owner. Address: 5100 Gandy Blvd, Tampa, FL 33611. License: CGC1533310.
+   ```
 
-**Back end** (`app/`)
+   The project's number, address and owner come from the Palmetto contract, on the same project. Check the two
+   suggestions: the scope name and the next subcontract number, NB-2026-047-SC-006.
+3. **Decide what the notes do not say.** Retainage: 5% in the most recent contract, 10% in the other two. Effective
+   date: up to July 13, 2026, the day the work starts; we used June 22, 2026.
+4. **Check the document.** The filled contract in its Word layout. Click a highlighted value to change it.
+5. **Ready to send.** Confirm the retainage and see the seven checks pass.
+6. **Done.** Compare with the previous contracts, confirm, and download. "Add this contract to the template" makes it one
+   of the contracts the next one is compared with.
 
-| Path | What it is |
-| --- | --- |
-| `routes/web.php` | Every HTTP route (listed below); each one is an invokable controller in `app/Http/Controllers/Templates` or `Revision` |
-| `app/Services/Docx/DocxReader.php` | Reads a .docx: paragraphs and runs of the body, every header and footer, with each run's position |
-| `app/Services/Docx/Alignment/ParagraphAligner.php` | Lines up the paragraphs of several contracts and classifies each row (identical, values differ, wording differs, only in some) |
-| `app/Services/Docx/Fields/FieldDetector.php` | Finds the values that change between the aligned contracts, locates each one down to the runs, and groups repeated values into fields |
-| `app/Services/Mapping/FieldMapper.php` | Maps each field to a catalog code, finds the values that never change and the scope description: AI suggests, code verifies |
-| `app/Services/Formats/` | Stores values by meaning (dates, cents, percentages), writes every spelling of them (capitals, MM/DD/YYYY, amount in words), reads each one back, and flags contradictions in the uploaded files. Code only, no AI |
-| `app/Services/Templates/` | One named template per kind of contract, kept current by adding confirmed contracts to it (`TemplateSamples`): analyses the uploaded files (`ContractAnalyzer`), warns about a file that does not look like the others (`OddFileCheck`), and saves the template as JSON with copies of the files (`TemplateCreator`, `TemplateRepository`) |
-| `app/Services/Deviations/` | Business terms the contracts disagree on (retainage): marked "needs a decision", most recent contract suggested, never copied without a decision |
-| `app/Services/Wording/` | Clauses worded differently, added or removed between the contracts, each wording verbatim with its source; the most recent contract's wording is suggested |
-| `app/Services/Job/` | Screens 3 and 4: the job form, reading the notes (`JobExtractor`, AI), the project and next subcontract number from earlier contracts, checking each value and the order of the dates (`DateOrder`, worded by `DateOrderMessages`), and the edits SuperDoc makes in the browser (`FillPlanBuilder`) |
-| `app/Services/Ready/` | Screens 5 and 6: the comparison with the previous contracts (`ContractComparison`, on `ChangeReport`) and the seven "ready to send" checks run on the file the browser produced (`ReadinessReport`), including the legal-text integrity check, header and footer checks, and the file-details cleanup |
-| `app/Services/Revision/` | Screen 6: the reviewers' emails (`storage/app/private/reviewers.txt`, one per line) and sending the contract for revision |
-| `resources/analysis/` | `catalog.json` (merge fields the platform knows) and `conditions.md` (the analysis conditions the mapper reads) |
-| `app/Services/Contracts/SampleContracts.php` | The sample contracts in `resources/contracts/` |
+The result is in [`output/`](output/), as .docx and PDF.
 
-## HTTP routes
+**Worth trying:** 10% retainage (marked "Different" on the last screen), NB-2026-047-SC-005 as the number (already used),
+"late November" as the completion date, or an effective date after the start of the work.
 
-All JSON except the downloads. No login: the app runs on one machine for one company.
+<details>
+<summary><strong>Two more jobs to paste</strong></summary>
 
-| Method and path | What it does | Screen |
-| --- | --- | --- |
-| `GET /` | The Vue app | all |
-| `GET /templates`, `POST /templates` | List templates; create one from uploaded files or the samples | 1 |
-| `GET`, `PATCH`, `DELETE /templates/{id}` | Show, rename or delete a template | 1 |
-| `GET /templates/{id}/files/{document}` | Download one of the files a template was made from | 1 |
-| `DELETE /templates/{id}/files/{document}` | Take out a contract that was added to the template | 1, 6 |
-| `POST /templates/{id}/standard` | Save the wording choices, revision flags and decisions as the standard; also "Mark as reviewed" | 6 |
-| `GET /templates/{id}/form` | The job form, with values reused from earlier contracts | 3 |
-| `POST /templates/{id}/extract` | Read pasted job notes into form values (AI) | 3 |
-| `POST /templates/{id}/check` | Check the job values | 3 |
-| `POST /templates/{id}/fill` | The fill plan SuperDoc applies in the browser | 4 |
-| `POST /templates/{id}/ready` | Run the seven checks on the exported file; returns a token and the comparison with the previous contracts | 5 |
-| `POST /ready/{token}/confirm` | Renee confirms the comparison; download, sending and adding open | 6 |
-| `POST /ready/{token}/add-to-template` | Add the confirmed contract to the template's contracts | 6 |
-| `GET /ready/{token}/download` | Download the checked contract (refused unless it is ready and confirmed) | 6 |
-| `POST /ready/{token}/send` | Email the contract to the selected reviewers | 6 |
-| `GET`, `POST`, `DELETE /reviewers` | List, add or remove a reviewer's email | 6 |
-| `GET /contracts`, `/contracts/{file}`, `/contracts/{file}/structure` | The sample files, and one sample's paragraphs and runs | — |
-| `POST /exports` | Local only (`APP_ENV=local`): keeps a browser export in `storage/app/private/exports` for inspection | — |
-
-## Inspect a .docx
-
-```sh
-php artisan docx:read subcontract-gulfstream-mechanical.docx          # paragraphs of body, headers, footers
-php artisan docx:read subcontract-gulfstream-mechanical.docx --runs   # plus every run with its offsets
-php artisan docx:read /path/to/any.docx --json                        # the full result
-php artisan docx:align                                                # align all samples, row by row
-php artisan docx:align a.docx b.docx --only=wording_differs           # chosen files, one status
-php artisan docx:fields                                               # fields of all samples, with every place they appear
-php artisan docx:map                                                  # catalog code for every field (AI if a key is set)
-php artisan docx:map --rules -v                                       # rule-based fallback, with the reason for each code
-php artisan docx:analyze                                              # families, formats, contradictions, wording, values that need a decision
-php artisan test --group=live                                         # the real AI test (needs OPENAI_API_KEY, costs a fraction of a cent)
-```
-
-## Try it: example job notes
-
-On screen 1, create a template from the three sample files ("Use Northgate's sample files"), then paste
-one of these on screen 3 ("This job") and click "Fill the form from my notes". Reading notes needs the AI
-key (see below); without it, type the values in the form.
-
-**1. The brief's job, on a project the samples already have (Lakewood)**
-
-```text
-Bayside Concrete Co. for the Lakewood Elementary School Addition project. Scope: concrete foundations and slab on grade. Contract sum: $638,000. Start: July 13, 2026. Completion: November 20, 2026. Signer: Luis Ferreira, Owner. Address: 5100 Gandy Blvd, Tampa, FL 33611. License: CGC1533310.
-```
-
-Expect the project number, address and owner from the Palmetto contract ("Same project as…"), the
-subcontract number NB-2026-047-SC-006 (next after SC-005, to confirm), and "Concrete Work" as a suggested
-scope name to check. Try NB-2026-047-SC-005 as the subcontract number to see a used number refused, or
-"late November" as the completion date to see an unreadable date explained.
-
-**2. An informal email, on the other project the samples have (Riverside)**
+**An informal email, on the samples' other project (Riverside)**
 
 ```text
 Hi Renee, we're going with Sunshine Glass & Glazing LLC for the windows and storefronts at Riverside Medical Office Building. They'll furnish and install all exterior windows, curtain wall and storefront entrances. Price is $286,400. They can start on August 3, 2026 and finish by 12/11/2026. Their office is 3300 W. Cypress St, Tampa, FL 33607, license CGC1528847. Contract will be signed by Diane Morales, Vice President. Thanks, Daniel
 ```
 
-Expect the project details from the most recent Riverside contract (Gulfstream, March 9), the subcontract
-number NB-2026-031-SC-023 (next after the highest one, SC-022), "12/11/2026" read as December 11, 2026,
-and "Daniel" left out: the general contractor is not a field.
+Expect the project details from the most recent Riverside contract (Gulfstream, March 9), the number NB-2026-031-SC-023,
+"12/11/2026" read as December 11, 2026, and "Daniel" left out: the general contractor is not a field.
 
-**3. A new project, in none of the samples**
+**A new project, in none of the samples**
 
 ```text
 New job: Harbor View Clinic Renovation, project NB-2026-058, at 410 Bayshore Blvd, Tampa, FL 33606, owned by Harbor View Health Group. Subcontractor: Gulf Coast Roofing Inc., 7720 N. Nebraska Ave, Tampa, FL 33604, license CCC1331902. Scope: tear-off and replacement of the low-slope roof with a TPO membrane system. $154,900. Start September 14, 2026, complete October 30, 2026. Signer: Mark Ellison, President.
 ```
 
-Expect every value from the notes, nothing taken from the samples, and no subcontract number suggested:
-type one, for example NB-2026-058-SC-001.
+Expect every value from the notes, nothing from the samples, and no number suggested: type one, for example
+NB-2026-058-SC-001.
 
-In all three the retainage stays empty: the samples' values are shown (5% in the most recent, 10% in the
-others) and Renee decides. The effective date starts as today; when the work starts earlier than that, it is left
-empty for Renee to fill in, because a contract cannot take effect after the work starts. For the brief's job, type a
-date up to July 13, 2026, for example June 22, 2026.
+In every job, retainage starts empty. The effective date starts as today, or empty when the work starts before today.
 
-## Sending for revision
+</details>
 
-On the last screen Renee registers the emails of the people who review contracts (once; they are kept in
-`storage/app/private/reviewers.txt` for the next contracts), ticks one or more, and sends. The email attaches
-the contract and names every clause she flagged, with the wording used and the other versions.
+## How it works
 
-Out of the box `MAIL_MAILER=log`: nothing leaves the machine, and the email is written to
-`storage/logs/laravel.log`. To deliver it, set the `MAIL_*` values in `.env` to a real SMTP server.
+Laravel 13 reads, compares and checks the Word files. Vue 3 runs the six screens. SuperDoc shows, fills and exports the
+contract in the browser.
+
+```mermaid
+flowchart LR
+    A[Past contracts] --> B[Line up the paragraphs]
+    B --> C[Find and name the values that change]
+    C --> D[(Template)]
+    D --> E[Values for this job]
+    E --> F[SuperDoc fills the Word file]
+    F --> G[Seven checks on that file]
+    G --> H[Compare, confirm, download]
+    H -. add to the template .-> D
+```
+
+In the back end each class has one job. The main folders in `app/Services`:
+
+| Folder | What it does |
+| --- | --- |
+| `Docx/` | Reads a .docx down to its runs, lines up the paragraphs of several contracts and finds the values that change |
+| `Mapping/` | Names each value from the catalog: the AI suggests, code verifies |
+| `Formats/` | Stores values by meaning, writes every spelling of them (capitals, 07/13/2026, amount in words) and compares them with earlier contracts |
+| `Deviations/`, `Wording/` | Find the business terms and the clauses the contracts disagree on |
+| `Templates/` | Creates, saves and updates templates, including adding a confirmed contract (`TemplateSamples`) |
+| `Job/` | The job form, reading the notes, checking each value and the order of the dates, and the edits SuperDoc makes |
+| `Ready/` | The seven checks (`ReadinessReport`) and the comparison with the previous contracts (`ContractComparison`) |
+| `Revision/` | The reviewers' emails, and sending the contract to them |
+
+The front end is in `resources/js`: one component per screen in `screens/`, the state of the flow in
+`stores/wizard.js`, and the SuperDoc edits in `fill.js`. The merge fields and the rules for recognising them are in
+`resources/analysis/`. Templates, contracts and reviewers are plain files in `storage/app/private`.
+
+<details>
+<summary><strong>HTTP routes</strong></summary>
+
+JSON, except the downloads. Each route is an invokable controller, listed in [routes/web.php](routes/web.php).
+
+| Route | What it does | Screen |
+| --- | --- | --- |
+| `GET /` | The app | all |
+| `GET`, `POST /templates` | List templates; create one from uploaded files or the samples | 1 |
+| `GET`, `PATCH`, `DELETE /templates/{id}` | Show, rename or delete a template | 1 |
+| `GET /templates/{id}/files/{document}` | One of the contracts a template is made from | 4 |
+| `DELETE /templates/{id}/files/{document}` | Take out a contract that was added later | 1, 6 |
+| `GET /templates/{id}/form` | The job form | 3 |
+| `POST /templates/{id}/extract` | Read the notes into values (AI) | 3 |
+| `POST /templates/{id}/check` | Check the values | 3 |
+| `POST /templates/{id}/fill` | The edits SuperDoc makes | 4 |
+| `POST /templates/{id}/ready` | Run the seven checks on the file; returns a token and the comparison | 5 |
+| `POST /ready/{token}/confirm` | Confirm the compared contract | 6 |
+| `GET /ready/{token}/download` | Download it, once ready and confirmed | 6 |
+| `POST /ready/{token}/add-to-template` | Add it to the template | 6 |
+| `POST /ready/{token}/send` | Email it to the reviewers | 6 |
+| `POST /templates/{id}/standard` | Keep the wording choices, flags and decisions | 6 |
+| `GET`, `POST`, `DELETE /reviewers` | The reviewers' emails | 6 |
+| `GET /contracts`, `/contracts/{file}`, `/contracts/{file}/structure` | The sample files, and what is read from one | |
+| `POST /exports` | Local only: keep a file exported by the browser, to inspect it | |
+
+</details>
+
+<details>
+<summary><strong>Inspect a .docx from the command line</strong></summary>
+
+Without file names, every command but `docx:read` uses the three samples.
+
+```sh
+php artisan docx:read subcontract-gulfstream-mechanical.docx   # paragraphs of body, header and footer (--runs, --json)
+php artisan docx:align                                         # the contracts lined up, row by row
+php artisan docx:fields                                        # the values that change, and every place they appear
+php artisan docx:map --rules -v                                # the catalog code of each value, and why (without --rules: AI, if a key is set)
+php artisan docx:analyze                                       # the whole analysis behind a template
+```
+
+</details>
 
 ## AI (optional)
 
-With `OPENAI_API_KEY` set in `.env` (model `OPENAI_MODEL`, default `gpt-4o-mini`), the AI does two things, and only
-suggests:
+Set `OPENAI_API_KEY` in `.env` (the model is `gpt-4o-mini`, or `OPENAI_MODEL`). The AI only suggests, in two places:
 
-- **Mapping fields** (screen 1): names each field from the catalog, finds the values that never change and the scope
-  description. The conditions in `resources/analysis/conditions.md` that matter are picked by keyword search (BM25)
-  and sent with the fields. Code checks every suggestion: the value must exist in every file and fit the field's type.
-- **Reading job notes** (screen 3): pre-fills the form; every value is shown, can be edited, and is checked by code.
+- **Naming the values** when a template is created. Code checks that each value is in every file and fits the field's type.
+  Without a key, rules do it.
+- **Reading the job notes** into the form. A value that is not in the notes is dropped; only
+  the scope name may be a suggestion, which Renee has to check. Without a key, the form is typed.
 
-The AI never writes contract text: amounts in words, date formats and the document itself are written by code.
-Without a key, or when the AI fails, the conditions are matched by rules and the job values are typed in the form.
+It never writes contract text: amounts in words, dates and the document itself are written by code.
 
-## Tests
+## Email
+
+"Send for revision" emails the contract and the clauses Renee flagged to the reviewers she registered. By default nothing
+leaves the machine: the email is written to `storage/logs/laravel.log`. To deliver it, set the `MAIL_*` values in `.env`.
+
+## Tests and deploy
 
 ```sh
-composer test                   # the Pest suite, without the live AI tests (no key needed)
-php artisan test --group=live   # the real AI test (needs OPENAI_API_KEY)
+composer test                   # the whole suite, no key needed
+php artisan test --group=live   # one test with the real AI (needs the key)
 ```
+
+GitHub Actions runs the suite on every branch and pull request ([ci.yml](.github/workflows/ci.yml)). On `main` it then
+publishes the site ([deploy.yml](.github/workflows/deploy.yml)); if a test fails, nothing is published.
+
+For development with hot reload: `composer dev`.
+
+## Also in this repository
+
+- [PRODUCT.md](PRODUCT.md): the problem, the flow, AI and people, what was not built, risks and metrics
+- [`output/`](output/): the Bayside Concrete contract the app produced
+- [`ai-history/`](ai-history/): the AI sessions used to build this, exported unedited
+- [`docs/`](docs/): the three sample subcontracts from the brief
