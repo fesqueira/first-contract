@@ -1,6 +1,7 @@
 name: Deploy
 
-# Every push to first-contract-vue that passes the tests is deployed to Hostinger over SSH.
+# Every push or merge to main that passes the tests is deployed to Hostinger over SSH, so the site always
+# runs the code people read on GitHub.
 #
 # Repository secrets: SSH_HOST, SSH_PORT, SSH_USER, SSH_PRIVATE_KEY, SSH_KNOWN_HOSTS
 # Repository variables: DEPLOY_DOMAIN (e.g. first-contract.simplificatech.pro)
@@ -11,7 +12,7 @@ name: Deploy
 
 on:
   push:
-    branches: [first-contract-vue]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -103,6 +104,8 @@ jobs:
                    bootstrap/cache
           $REMOTE_PHP artisan optimize:clear
           $REMOTE_PHP artisan optimize
+          # The app starts on the server and reads the sample contracts there.
+          $REMOTE_PHP artisan docx:align > /dev/null
           EOF
 
       - name: Check the site answers

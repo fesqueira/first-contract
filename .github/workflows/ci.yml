@@ -1,9 +1,9 @@
 name: CI
 
 on:
-  # first-contract-vue is tested by the deploy workflow, which calls this one.
+  # main is tested by the deploy workflow, which calls this one.
   push:
-    branches: [main]
+    branches-ignore: [main]
   pull_request:
   workflow_dispatch:
   workflow_call:

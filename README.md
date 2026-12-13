@@ -14,6 +14,16 @@ the Word file in the browser.
 | [`ai-history/`](ai-history/) | Every AI session used to build it, exported unedited |
 | [`docs/`](docs/) | The three sample subcontracts from the brief |
 
+## Try it online
+
+https://firstcontract.simplificatech.pro runs the latest `main`. It asks for a user and a password, sent with the
+submission: the app has no login of its own, and everyone who enters sees the same templates and contracts. Use the
+sample files or made-up data there.
+
+Every push to `main` runs the tests and then publishes the site with GitHub Actions
+([deploy.yml](.github/workflows/deploy.yml)); if a test fails, nothing is published. Pull requests and the other
+branches run the same tests ([ci.yml](.github/workflows/ci.yml)).
+
 ## Requirements
 
 - PHP 8.3+ with the `zip`, `dom` and `mbstring` extensions, and Composer
