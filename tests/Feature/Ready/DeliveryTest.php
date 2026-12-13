@@ -1,7 +1,7 @@
 <?php
 
 /*
- * T26 specification: screen 6 downloads the checked contract (only once all seven checks passed), keeps
+ * T26 specification: screen 6 downloads the checked contract (only once all seven checks passed and Renee confirmed it), keeps
  * Renee's choices as the template's standard, and sends the contract for revision to the reviewers she
  * selects from a list registered once in storage/app/private/reviewers.txt.
  */
@@ -25,16 +25,40 @@ beforeEach(function () {
 });
 
 /** Checks the Bayside contract of a template and returns the token of the checked file. */
-function preparedBayside($test, StoredTemplate $template, bool $confirm = true, array $wording = []): string
+function preparedBayside($test, StoredTemplate $template, bool $confirm = true, array $wording = [], bool $approve = true): string
 {
     $inputs = BaysideJob::inputs($template);
     $retainage = $template->fields->forCode('scope_retainage_percent')->id();
 
-    return $test->post("/templates/{$template->id}/ready", [
+    $token = $test->post("/templates/{$template->id}/ready", [
         'file' => new UploadedFile(BaysideJob::file($template, $inputs, $wording), 'contract.docx', null, null, true),
         'job' => json_encode(['values' => $inputs, 'wording' => $wording, 'confirmations' => $confirm ? [$retainage => '10'] : []]),
     ], ['Accept' => 'application/json'])->assertOk()->json('token');
+    if ($confirm && $approve) {
+        $test->postJson("/ready/{$token}/confirm")->assertOk();
+    }
+
+    return $token;
 }
+
+it('opens the download and the sending only after Renee confirms the compared contract', function () {
+    $template = app(TemplateCreator::class)->create('Subcontracts', $this->files, useAi: false);
+    $this->postJson('/reviewers', ['email' => 'legal@northgate.com']);
+    $token = preparedBayside($this, $template, approve: false);
+    $blocked = preparedBayside($this, $template, confirm: false);
+
+    $this->getJson("/ready/{$token}/download")->assertStatus(409)->assertJsonPath('message', 'Confirm the contract before downloading it.');
+    $this->postJson("/ready/{$token}/send", ['emails' => ['legal@northgate.com']])->assertStatus(409)->assertJsonPath('message', 'Confirm the contract before sending it.');
+    $this->postJson("/ready/{$blocked}/confirm")->assertStatus(409);
+    $this->postJson('/ready/'.str_repeat('a', 26).'/confirm')->assertNotFound();
+
+    $first = $this->postJson("/ready/{$token}/confirm")->assertOk()->json('confirmed_at');
+    $this->travel(5)->minutes();
+
+    expect($first)->not->toBeNull()
+        ->and($this->postJson("/ready/{$token}/confirm")->json('confirmed_at'))->toBe($first);
+    $this->get("/ready/{$token}/download")->assertOk();
+});
 
 it('downloads the checked contract under this job’s name, and only once every check passed', function () {
     $template = app(TemplateCreator::class)->create('Subcontracts', $this->files, useAi: false);

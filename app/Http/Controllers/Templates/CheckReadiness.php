@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Templates;
 
 use App\Http\Controllers\Controller;
+use App\Services\Job\ValueCheck;
+use App\Services\Ready\ContractComparison;
 use App\Services\Ready\JobInput;
 use App\Services\Ready\PreparedContracts;
 use App\Services\Ready\ReadinessReport;
@@ -12,11 +14,11 @@ use Illuminate\Http\Request;
 
 /**
  * POST /templates/{id}/ready: receives the contract file SuperDoc produced, cleans its file details,
- * and runs the seven "ready to send" checks on it. The token names the checked file for the download.
+ * runs the seven "ready to send" checks on it, and compares its values with the earlier contracts. The token names the checked file for the download.
  */
 final class CheckReadiness extends Controller
 {
-    public function __invoke(string $id, Request $request, TemplateRepository $templates, PreparedContracts $prepared, ReadinessReport $report): array
+    public function __invoke(string $id, Request $request, TemplateRepository $templates, PreparedContracts $prepared, ReadinessReport $report, ValueCheck $values, ContractComparison $comparison): array
     {
         $template = $templates->find($id) ?? abort(404);
         $request->validate([
@@ -42,7 +44,11 @@ final class CheckReadiness extends Controller
         $names = $this->names($template, $job['values']);
         $prepared->describe($token, ['template' => $template->id, 'ready' => $ready, ...$names]);
 
-        return ['token' => $token, 'ready' => $ready, ...$names, 'checks' => array_map(fn ($check) => $check->toArray(), $checks)];
+        return [
+            'token' => $token, 'ready' => $ready, ...$names,
+            'checks' => array_map(fn ($check) => $check->toArray(), $checks),
+            'comparison' => $comparison->of($template, $values->check($template, $job['values'])['values']),
+        ];
     }
 
     /**

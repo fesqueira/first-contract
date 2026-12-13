@@ -55,6 +55,27 @@ it('passes all seven checks for the Bayside contract once Renee confirms the ret
         );
 });
 
+it('compares the contract with the earlier ones: retainage first, the same or different from the most recent contract', function () {
+    $compare = function (string $retainage) {
+        $inputs = BaysideJob::inputs($this->template, ['scope_retainage_percent' => $retainage]);
+
+        return checkReady($this, $this->template, BaysideJob::file($this->template, $inputs), $inputs)['comparison'];
+    };
+
+    $five = $compare('5');
+    $ten = $compare('10');
+    $values = collect($five['values'])->keyBy('label');
+
+    expect($five['terms'])->toHaveCount(1)
+        ->and($five['terms'][0])->toMatchArray(['field' => $this->retainage, 'value' => 'five percent (5%)', 'status' => 'same'])
+        ->and(array_column($five['terms'][0]['previous'], 'value'))->toBe(['five percent (5%)', 'ten percent (10%)', 'ten percent (10%)'])
+        ->and($five['terms'][0]['previous'][0])->toMatchArray(['name' => 'subcontract-palmetto-drywall.docx', 'same' => true, 'latest' => true])
+        // Two of the three contracts say 10%: still different, because the most recent one is the reference.
+        ->and($ten['terms'][0]['status'])->toBe('different')
+        ->and($values->firstWhere('value', '$638,000.00')['status'])->toBe('different')
+        ->and($values->firstWhere('value', 'Lakewood Elementary School Addition')['status'])->toBe('same');
+});
+
 it('cleans the file details of the checked file: this job’s number in the title, today’s dates, no preview of the old contract', function () {
     $answer = checkReady($this, $this->template, BaysideJob::file($this->template, $this->inputs), $this->inputs);
     $path = Storage::disk('local')->path("prepared/{$answer['token']}.docx");

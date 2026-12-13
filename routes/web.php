@@ -6,6 +6,7 @@ use App\Http\Controllers\Revision\RemoveReviewer;
 use App\Http\Controllers\Revision\SendForRevision;
 use App\Http\Controllers\Templates\CheckJobValues;
 use App\Http\Controllers\Templates\CheckReadiness;
+use App\Http\Controllers\Templates\ConfirmContract;
 use App\Http\Controllers\Templates\CreateTemplate;
 use App\Http\Controllers\Templates\DeleteTemplate;
 use App\Http\Controllers\Templates\DownloadContract;
@@ -72,7 +73,8 @@ Route::post('/templates/{id}/fill', PlanFill::class)->where('id', '[a-z0-9]{26}'
 // Screen 5 (T25): the seven "ready to send" checks, run on the contract file the browser produced.
 Route::post('/templates/{id}/ready', CheckReadiness::class)->where('id', '[a-z0-9]{26}');
 
-// Screen 6 (T26): download the checked contract, keep the choices as the template's standard, send for revision.
+// Screen 6 (T26): confirm the comparison with the earlier contracts, then download the checked contract, keep the choices as the template's standard, send for revision.
+Route::post('/ready/{token}/confirm', ConfirmContract::class)->where('token', '[a-z0-9]{26}');
 Route::get('/ready/{token}/download', DownloadContract::class)->where('token', '[a-z0-9]{26}');
 Route::post('/ready/{token}/send', SendForRevision::class)->where('token', '[a-z0-9]{26}');
 Route::post('/templates/{id}/standard', SaveStandard::class)->where('id', '[a-z0-9]{26}');

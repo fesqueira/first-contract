@@ -30,16 +30,16 @@ final class PreparedContracts
 
     /**
      * What is known about a checked file: its template, the name to download it under, and whether all
-     * seven checks passed. Only a file that passed can be downloaded or sent.
+     * seven checks passed. Only a file that passed, and that Renee then confirmed, can be downloaded or sent.
      *
-     * @param  array{template: string, name: string, title: string, ready: bool}  $about
+     * @param  array{template: string, name: string, title: string, ready: bool, confirmed_at?: string}  $about
      */
     public function describe(string $token, array $about): void
     {
         $this->disk->put(self::FOLDER."/{$token}.json", json_encode($about, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
     }
 
-    /** @return array{template: string, name: string, title: string, ready: bool}|null */
+    /** @return array{template: string, name: string, title: string, ready: bool, confirmed_at?: string}|null */
     public function about(string $token): ?array
     {
         $file = self::FOLDER."/{$token}.json";
@@ -48,6 +48,16 @@ final class PreparedContracts
         }
 
         return json_decode($this->disk->get($file), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    /** Marks a checked file as confirmed by Renee; the first confirmation is the one kept. */
+    public function confirm(string $token): string
+    {
+        $about = $this->about($token) ?? throw new \InvalidArgumentException('There is no such checked contract.');
+        $about['confirmed_at'] ??= now()->toIso8601String();
+        $this->describe($token, $about);
+
+        return $about['confirmed_at'];
     }
 
     public function path(string $token): ?string

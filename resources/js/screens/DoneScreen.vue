@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import ScreenHeading from '@/components/ScreenHeading.vue';
+import ContractComparison from '@/screens/done/ContractComparison.vue';
 import { clauseTitle, plural } from '@/format';
 import { useWizard } from '@/stores/wizard';
 
@@ -13,9 +14,9 @@ const newEmail = ref('');
 const emailProblem = ref(null);
 const adding = ref(false);
 
-// Arriving here means all seven checks passed: the choices become the template's standard.
+// Arriving here means all seven checks passed. Renee compares and confirms; then the rest of the screen opens.
 onMounted(async () => {
-    await Promise.all([wizard.saveStandard(), wizard.loadReviewers()]);
+    await wizard.loadReviewers();
     // With a single registered email, it is the obvious choice.
     if (wizard.reviewers?.length === 1) selected.value = [...wizard.reviewers];
 });
@@ -45,7 +46,10 @@ async function remove(email) {
 
 <template>
     <section>
-        <ScreenHeading title="Your contract is ready" lead="It passed all seven checks. Download it, and send it for revision before it is signed." />
+        <ScreenHeading
+            title="Your contract is ready"
+            lead="It passed all seven checks. Compare it with your previous contracts and confirm it; then download it, and send it for revision before it is signed."
+        />
 
         <div v-if="wizard.error" class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-900" role="alert">
             <p class="font-medium">{{ wizard.error.message }}</p>
@@ -54,7 +58,9 @@ async function remove(email) {
             </ul>
         </div>
 
-        <div class="grid gap-6 lg:grid-cols-2">
+        <ContractComparison />
+
+        <div v-if="wizard.contractConfirmed" class="mt-6 grid gap-6 lg:grid-cols-2">
             <section aria-labelledby="download-heading" class="rounded-lg border border-neutral-200 bg-white p-5">
                 <h2 id="download-heading" class="font-semibold text-neutral-900">The contract</h2>
                 <p class="mt-1 text-sm text-neutral-700">{{ r?.title }}</p>
@@ -83,7 +89,7 @@ async function remove(email) {
             </section>
         </div>
 
-        <section aria-labelledby="revision-heading" class="mt-6 rounded-lg border border-neutral-200 bg-white p-5">
+        <section v-if="wizard.contractConfirmed" aria-labelledby="revision-heading" class="mt-6 rounded-lg border border-neutral-200 bg-white p-5">
             <h2 id="revision-heading" class="font-semibold text-neutral-900">Send for revision</h2>
 
             <p v-if="flagged.length" class="mt-1 text-sm text-neutral-700">

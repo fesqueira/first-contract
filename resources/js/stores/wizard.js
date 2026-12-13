@@ -37,6 +37,8 @@ export const useWizard = defineStore('wizard', () => {
     const reviewers = ref(null);
     const standardSaved = ref(false);
     const sent = ref(null);
+    /** Screen 6: Renee confirmed the comparison with the earlier contracts; download and sending open. */
+    const contractConfirmed = ref(false);
 
     /** Screen 1: the saved templates, the files and name of the template being created, and what is going on. */
     const savedTemplates = ref(null);
@@ -137,6 +139,11 @@ export const useWizard = defineStore('wizard', () => {
         if (i <= reached.value && !skipped.value[STEPS[i].id]) index.value = i;
     }
 
+    /** The same, by screen name. */
+    function goToStep(id) {
+        goTo(STEPS.findIndex((s) => s.id === id));
+    }
+
     /** A new template starts the contract over: nothing chosen for another template is kept. */
     function useTemplate(saved, files = []) {
         template.value = saved;
@@ -159,7 +166,18 @@ export const useWizard = defineStore('wizard', () => {
         readinessError.value = null;
         standardSaved.value = false;
         sent.value = null;
+        contractConfirmed.value = false;
         reached.value = index.value;
+    }
+
+    /** Something in the contract changed: the file, its checks and its confirmation are out of date, so the later screens are done again. */
+    function contractChanged() {
+        contractFile.value = null;
+        readiness.value = null;
+        contractConfirmed.value = false;
+        standardSaved.value = false;
+        sent.value = null;
+        reached.value = Math.min(reached.value, index.value);
     }
 
     /** Runs an API call with a "what is going on" message, keeping the server's message on failure. */
@@ -225,6 +243,7 @@ export const useWizard = defineStore('wizard', () => {
     /** Screen 2: one wording per clause that differs, and the clauses Renee wants the legal team to review. */
     function chooseWording(row, variant) {
         wordingChoices.value = { ...wordingChoices.value, [row]: variant };
+        contractChanged();
     }
 
     function useSuggestions() {
@@ -233,6 +252,7 @@ export const useWizard = defineStore('wizard', () => {
             if (d.suggested !== null && chosen[d.row] === undefined) chosen[d.row] = d.suggested;
         }
         wordingChoices.value = chosen;
+        contractChanged();
     }
 
     function toggleCounsel(row) {
@@ -256,12 +276,14 @@ export const useWizard = defineStore('wizard', () => {
         // Reading the notes again never replaces what Renee typed herself.
         const mine = Object.fromEntries(Object.entries(jobValues.value).filter(([, v]) => v.source === 'typed' && v.text.trim()));
         jobValues.value = { ...jobValues.value, ...answer.values, ...mine };
+        contractChanged();
         await checkValues();
     }
 
     /** Renee types: the value is hers from now on, whatever filled it before. */
     function setValue(id, text) {
         jobValues.value = { ...jobValues.value, [id]: { text, source: 'typed' } };
+        contractChanged();
         clearTimeout(checkTimer);
         checkTimer = setTimeout(checkValues, 300);
     }
@@ -291,7 +313,7 @@ export const useWizard = defineStore('wizard', () => {
     /** Back to screen 3 with the cursor in a field ("Change" next to a value, or a click on it in the document). */
     function editField(id) {
         focusField.value = id;
-        goTo(STEPS.findIndex((s) => s.id === 'job'));
+        goToStep('job');
     }
 
     /** Runs the seven "ready to send" checks on the filled contract file (screen 5). */
@@ -299,6 +321,9 @@ export const useWizard = defineStore('wizard', () => {
         if (!contractFile.value) return;
         readiness.value = null;
         readinessError.value = null;
+        contractConfirmed.value = false;
+        standardSaved.value = false;
+        sent.value = null;
         const form = new FormData();
         form.append('file', contractFile.value, 'contract.docx');
         form.append('job', JSON.stringify({
@@ -318,6 +343,14 @@ export const useWizard = defineStore('wizard', () => {
     function confirmDeviation(id) {
         confirmations.value = { ...confirmations.value, [id]: jobValues.value[id]?.text ?? '' };
         checkReadiness();
+    }
+
+    /** Screen 6: Renee confirms the contract as compared; only then are her choices kept as the standard. */
+    async function confirmContract() {
+        const answer = await run('Confirming…', () => post(`/ready/${readiness.value.token}/confirm`, {}));
+        if (!answer) return;
+        contractConfirmed.value = true;
+        await saveStandard();
     }
 
     /** Screen 6: the template keeps the wording chosen, the flags and the decisions, for the next contract. */
@@ -393,12 +426,12 @@ export const useWizard = defineStore('wizard', () => {
         index, reached, step, template, wordingChoices, counselFlags,
         savedTemplates, draft, creating, uploads, oddFilesKept, busy, error,
         jobForm, jobFields, notes, notesRead, notesMessage, jobValues, jobChecks, touched,
-        contractFile, fillProblems, focusField, confirmations, readiness, readinessError, reviewers, standardSaved, sent,
+        contractFile, fillProblems, focusField, confirmations, readiness, readinessError, reviewers, standardSaved, sent, contractConfirmed,
         skipped, problems, isFirst, isLast, canGoNext,
-        next, back, goTo, useTemplate,
+        next, back, goTo, goToStep, useTemplate,
         loadTemplates, pickTemplate, createTemplate, removeFile, renameTemplate, chooseAnotherTemplate, showCreate,
         chooseWording, useSuggestions, toggleCounsel,
         loadJobForm, readNotes, setValue, confirmValue, touch, checkValues, jobInputs, editField,
-        checkReadiness, confirmDeviation, changeWording, saveStandard, markReviewed, loadReviewers, addReviewer, removeReviewer, sendForRevision, startAnother,
+        checkReadiness, confirmDeviation, confirmContract, changeWording, saveStandard, markReviewed, loadReviewers, addReviewer, removeReviewer, sendForRevision, startAnother,
     };
 });

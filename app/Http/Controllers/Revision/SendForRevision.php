@@ -16,6 +16,7 @@ final class SendForRevision extends Controller
     {
         $about = $prepared->about($token) ?? abort(404);
         abort_unless($about['ready'], 409, 'This contract has not passed every check: it cannot be sent.');
+        abort_unless(isset($about['confirmed_at']), 409, 'Confirm the contract before sending it.');
         $template = $templates->find($about['template']) ?? abort(404);
         $data = $request->validate([
             'emails' => ['required', 'array', 'min:1'], 'emails.*' => ['string'],
